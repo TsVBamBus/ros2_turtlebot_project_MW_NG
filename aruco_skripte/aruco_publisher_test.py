@@ -10,8 +10,12 @@ class ArucoNode(Node):
         self.publisher = self.create_publisher(Bool, "/aruco/erkannt", 10)
 
         dictionary = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_5X5_100)
-        parameter = cv2.aruco.DetectorParameters()
-        self.detektor = cv2.aruco.ArucoDetector(dictionary, parameter)
+        if hasattr(cv2.aruco, "DetectorParameters"):
+            parameter = cv2.aruco.DetectorParameters()
+        else:
+            parameter = cv2.aruco.DetectorParameters_create()
+        self.dictionary = dictionary
+        self.parameter = parameter
 
         self.kamera = cv2.VideoCapture(0)
         self.timer = self.create_timer(0.2, self.pruefe_bild)
@@ -23,7 +27,11 @@ class ArucoNode(Node):
             return
 
         grau = cv2.cvtColor(bild, cv2.COLOR_BGR2GRAY)
-        ecken, ids, abgelehnt = self.detektor.detectMarkers(grau)
+        ecken, ids, abgelehnt = cv2.aruco.detectMarkers(
+            grau,
+            self.dictionary,
+            parameters=self.parameter
+        )
 
         nachricht = Bool()
         nachricht.data = ids is not None
