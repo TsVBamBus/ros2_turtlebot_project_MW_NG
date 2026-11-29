@@ -7,7 +7,7 @@ abbruchbedingung timer/nach n false messages (je nach dem ob erkannt mitgeschick
 LängsRegler für Folgen definieren -- done
 Watchdog in Klassendiagramm -- done 
 Subscriber als Attribut hinzufügen  -- done
-Klassendiagramm in Code implementieren
+Klassendiagramm in Code implementieren -- done
 
 
 scp aruco_skripte/aruco_abstand_test.py ubuntu@10.42.0.1:~/
@@ -19,6 +19,7 @@ ToDo Niklas:
     p regler für fahren
     pi regler für folgen --> gleiche klasse verschiedene instanzen
     implementieren des LängsRegler und QuerRegler
+    implementieren der zugehörigen Logik und ROS Methoden
 
 
 Designentscheidungen:
