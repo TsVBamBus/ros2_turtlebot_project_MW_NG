@@ -28,7 +28,7 @@ class FahrenNode(Node):
 
         self.sub_soll_geschwindigkeit = self.create_subscription(Float32, "soll_geschwindigkeit", self.soll_geschwindigkeit_callback, 10, callback_group=gruppe)
         self.sub_soll_abstand = self.create_subscription(Float32, "soll_abstand", self.soll_abstand_callback, 10, callback_group=gruppe)
-        self.sub_aruco = self.create_subscription(ArucoMarker, "aruco_marker", self.aruco_callback, 10, callback_group=gruppe)
+        self.sub_aruco = self.create_subscription(ArucoMarker, "/aruco/marker", self.aruco_callback, 10, callback_group=gruppe)
         self.sub_imu = self.create_subscription(Imu, "imu", self.imu_callback, 10, callback_group=gruppe)
 
         self.server_fahren = ActionServer(self, FahrenRohr, "fahren_rohr", execute_callback=self.fahren_execute, cancel_callback=self.cancel_callback, callback_group=gruppe)
