@@ -13,9 +13,9 @@ class FahrenLogik:
 
         # TODO: Startwerte, am Roboter einstellen
         self.quer = QuerRegler(kp=1.5, omega_max=1.0)
-        self.wenden = WendenLogik(k=1.5, omega_max=1.5, toleranz=0.03)
+        #self.wenden = WendenLogik(k=1.5, omega_max=1.5, toleranz=0.03)
         self.laengs_fahren = LaengsRegler(kp=0.5, ki=0.0)     # P
-        self.laengs_folgen = LaengsRegler(kp=0.6, ki=0.09)    # PI
+        #self.laengs_folgen = LaengsRegler(kp=0.6, ki=0.09)    # PI
 
     def setze_geschwindigkeit(self, v: float):
         return
