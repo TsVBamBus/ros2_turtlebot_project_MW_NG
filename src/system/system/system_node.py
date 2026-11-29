@@ -1,6 +1,8 @@
 from geometry_msgs.msg import Twist
 from interface_package.msg import ArucoMarker
+from interface_package.action import FahrenRohr, Folgen, Wenden
 import rclpy
+from rclpy.action import ActionClient
 from rclpy.node import Node
 from rclpy.task import Future
 from std_msgs.msg import Float32
@@ -14,59 +16,88 @@ class SystemNode(Node):
     
     def __init__(self):
         super().__init__('system_node')
-        # TODO: echte Marker-IDs eintragen
-        self.logik = SystemLogik(id_rohr_hinten=0, id_rohr_vorne=0,
-                                 id_robot_hinten=0, id_robot_vorne=0)
+
+        #TODO: Richtige IDs einfügen
+        self.id_rohr_hinten = 1
+        self.id_rohr_vorne = 2
+        self.id_robot_hinten = 3
+        self.id_robot_vorne = 4
+
+        self.abstand_rohrende_marker = 0.02     # 20cm Abstand zum Marker bevor fahren beendet wird
+
+        self.logik = SystemLogik(id_rohr_hinten=self.id_rohr_hinten, id_rohr_vorne=self.id_rohr_vorne, id_robot_hinten=self.id_robot_hinten, id_robot_vorne=self.id_robot_vorne)
         self.sollwerte = Sollwerte()
 
-        # TODO: ActionClient(self, FahrenRohr, ...), ActionClient(self, Folgen, ...),
-        #       ActionClient(self, Wenden, ...)
-        self.client_fahren = None
-        self.client_folgen = None
-        self.client_wenden = None
+        self.client_fahren = ActionClient(self, FahrenRohr, "fahren_rohr")
+        self.client_folgen = ActionClient(self, Folgen, "folgen")
+        self.client_wenden = ActionClient(self, Wenden, "wenden")
         self.aktives_ziel = None                # ClientGoalHandle der laufenden Action
 
-        # TODO: create_publisher(...)
-        self.pub_cmd_vel = None                 # Twist
-        self.pub_soll_geschwindigkeit = None    # Float32
-        self.pub_soll_abstand = None            # Float32
+        self.pub_cmd_vel = self.create_publisher(Twist, "cmd_vel", 10)
+        self.pub_soll_geschwindigkeit = self.create_publisher(Float32, "soll_geschwindigkeit", 10)
+        self.pub_soll_abstand = self.create_publisher(Float32, "soll_abstand", 10)
 
-        # TODO: create_subscription(...)
-        self.sub_geschwindigkeit = None         # Float32
-        self.sub_abstand = None                 # Float32
-        self.sub_aruco = None                   # ArucoMarker
-
-        # TODO: create_timer(..., self.watchdog_callback)
-        self.watchdog_timer = None
+        self.sub_geschwindigkeit = self.create_subscription(Float32, "geschwindigkeit", self.geschwindigkeit_callback, 10)
+        self.sub_abstand = self.create_subscription(Float32, "abstand", self.abstand_callback, 10)
+        self.sub_aruco = self.create_subscription(ArucoMarker, "aruco_marker", self.aruco_callback, 10) #TODO: "aruco_marker" Namen Prüfen
+        self.sub_fahren_cmd = self.create_subscription(Twist, "fahren_cmd", self.fahren_cmd_callback, 10)
 
         self.get_logger().info('system_node gestartet')
 
+
     def geschwindigkeit_callback(self, msg: Float32):
-        return
+        v = self.sollwerte.neue_geschwindigkeit(msg.data)
+        self.pub_soll_geschwindigkeit.publish(Float32(data=v))
+
 
     def abstand_callback(self, msg: Float32):
-       return
+       d = self.sollwerte.neuer_abstand(msg.data)
+       self.pub_soll_abstand.publish(Float32(data=d))
+
 
     def aruco_callback(self, msg: ArucoMarker):
-        return
+        alter_zustand = self.logik.zustand
+        self.logik.marker_empfangen(msg.id, msg.erkannt, msg.abstand)
+        if self.logik.zustand != alter_zustand:
+            self.wechsle_zu(self.logik.zustand)
+
 
     def fahren_cmd_callback(self, msg: Twist):
-        return
-
-    def watchdog_callback(self):
-        return
-
-    def aktuelle_zeit(self):
-        return
+        if self.logik.zustand == Zustand.FAHREN:
+            self.pub_cmd_vel.publish(msg)        #TODO: Logik für Folgen und Wenden
 
     def wechsle_zu(self, zustand: Zustand):
-        return
+        if self.aktives_ziel is not None:
+            self.aktives_ziel.cancel_goal_async()
+            self.aktives_ziel = None
+        self.pub_cmd_vel.publish(Twist()) #beim wechseln zwischen Zuständen kurz anhalten
+
+        self.starte_action(zustand)
+
 
     def starte_action(self, zustand: Zustand):
+        if zustand == Zustand.FAHREN:
+            goal = FahrenRohr.Goal()
+            goal.abstand_aruco = self.abstand_rohrende_marker
+
+            future = self.client_fahren.send_goal_async(goal)
+            future.add_done_callback(self.fahren_angenommen_callback)
+
+
+    def fahren_angenommen_callback():
+        #TODO: Implementierung der future Verarbeitung
         return
 
+
     def fahren_fertig_callback(self, ergebnis: Future):
-        return
+        antwort = ergebnis.result()
+        if antwort.status != False:
+            return
+        self.aktives_ziel = None
+        alter_zustand = self.logik.zustand
+        self.logik.fahren_fertig()
+        if self.logik.zustand != alter_zustand:
+            self.wechsle_zu(self.logik.zustand)
 
     def wenden_fertig_callback(self, ergebnis: Future):
         return
