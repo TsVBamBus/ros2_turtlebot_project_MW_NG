@@ -23,7 +23,7 @@ class SystemNode(Node):
         self.id_robot_hinten = 3
         self.id_robot_vorne = 4
 
-        self.abstand_rohrende_marker = 0.02     # 20cm Abstand zum Marker bevor fahren beendet wird
+        self.abstand_rohrende_marker = 0.2     # 20cm Abstand zum Marker bevor fahren beendet wird
 
         self.logik = SystemLogik(id_rohr_hinten=self.id_rohr_hinten, id_rohr_vorne=self.id_rohr_vorne, id_robot_hinten=self.id_robot_hinten, id_robot_vorne=self.id_robot_vorne)
         self.sollwerte = Sollwerte()
@@ -39,7 +39,7 @@ class SystemNode(Node):
 
         self.sub_geschwindigkeit = self.create_subscription(Float32, "geschwindigkeit", self.geschwindigkeit_callback, 10)
         self.sub_abstand = self.create_subscription(Float32, "abstand", self.abstand_callback, 10)
-        self.sub_aruco = self.create_subscription(ArucoMarker, "aruco_marker", self.aruco_callback, 10) #TODO: "aruco_marker" Namen Prüfen
+        self.sub_aruco = self.create_subscription(ArucoMarker, "/aruco/marker", self.aruco_callback, 10) 
         self.sub_fahren_cmd = self.create_subscription(Twist, "fahren_cmd", self.fahren_cmd_callback, 10)
 
         self.get_logger().info('system_node gestartet')

@@ -39,7 +39,7 @@ class FahrenLogik:
         self.marker_erkannt = erkannt
         if erkannt:
             self.abstand_ist = abstand
-            self.qeur.berechne_auslenkung(winkel)
+            self.quer.berechne_auslenkung(winkel)
         
 
     def starte_fahren(self, marker_id, abstand_ziel):

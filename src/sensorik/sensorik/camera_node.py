@@ -11,15 +11,15 @@ class CameraNode(Node):#ROS2-Node, der die ArUco-Erkennung aufruft und die Ergeb
     def __init__(self):
         super().__init__('camera_node')
 
-        qos = 10
-        af = 0.1 #Auswertungswartezeit in Sekunden (10 Hz)
+        self.qos = 10
+        self.af = 0.1 #Auswertungswartezeit in Sekunden (10 Hz)
         self.logik = ArucoErkennung()
 
         # Publisher auf /aruco/marker, Warteschlange 10 Nachrichten.
         self.pub_marker = self.create_publisher(
-            ArucoMarker, '/aruco/marker', qos)
+            ArucoMarker, '/aruco/marker', self.qos)
 
-        self.timer = self.create_timer(af, self.timer_callback)
+        self.timer = self.create_timer(self.af, self.timer_callback)
 
         self.get_logger().info('camera_node gestartet')
 
