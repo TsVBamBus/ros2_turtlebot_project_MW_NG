@@ -6,6 +6,7 @@ from rclpy.action.server import ServerGoalHandle
 from rclpy.node import Node
 from sensor_msgs.msg import Imu
 from std_msgs.msg import Float32
+from geometry_msgs.msg import Twist
 
 from fahren.fahren_logik import FahrenLogik
 
@@ -16,14 +17,12 @@ class FahrenNode(Node):
         super().__init__('fahren_node')
         self.logik = FahrenLogik()
 
-        # TODO: create_publisher(Twist, ...) -> wird von system_node abonniert
-        self.pub_cmd = None
+        self.fahren_cmd = self.create_publisher(Twist, "fahren_cmd", 10)
 
-        # TODO: create_subscription(...)
-        self.sub_soll_geschwindigkeit = None    # Float32
-        self.sub_soll_abstand = None            # Float32
-        self.sub_aruco = None                   # ArucoMarker
-        self.sub_imu = None                     # Imu
+        self.sub_soll_geschwindigkeit = self.create_subscription(Float32, "soll_geschwindigkeit", self.soll_geschwindigkeit_callback, 10)
+        self.sub_soll_abstand = self.create_subscription(Float32, "soll_abstand", self.soll_abstand_callback, 10)
+        self.sub_aruco = self.create_subscription(ArucoMarker, "aruco_marker", self.aruco_callback, 10)
+        self.sub_imu = self.create_subscription(Imu, "imu", self.imu_callback, 10)
 
         # TODO: ActionServer(self, FahrenRohr, ...), ActionServer(self, Folgen, ...),
         #       ActionServer(self, Wenden, ...)
