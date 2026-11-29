@@ -84,9 +84,15 @@ class SystemNode(Node):
             future.add_done_callback(self.fahren_angenommen_callback)
 
 
-    def fahren_angenommen_callback():
-        #TODO: Implementierung der future Verarbeitung
-        return
+    def fahren_angenommen_callback(self, future: Future):
+        goal_handle = future.result()
+        if not goal_handle.accepted:
+            self.get_logger().error("FahrenRohr wurde abgelehnt")
+            return
+
+        self.aktives_ziel = goal_handle
+        ergebnis_future = goal_handle.get_result_async()
+        ergebnis_future.add_done_callback(self.fahren_fertig_callback)
 
 
     def fahren_fertig_callback(self, ergebnis: Future):
