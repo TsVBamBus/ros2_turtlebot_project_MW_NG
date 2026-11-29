@@ -1,9 +1,9 @@
 class LaengsRegler:
     
-    def __init__(self, kp, integral, ki = 0.0,): # Standartimplementierung eines P-Reglers durch ki = 0.0
+    def __init__(self, kp, ki = 0.0,): # Standartimplementierung eines P-Reglers durch ki = 0.0
         self.kp = kp
         self.ki = ki                                   
-        self.integral = integral
+        self.integral = 0.0
 
     def reset(self):
         self.integral = 0.0

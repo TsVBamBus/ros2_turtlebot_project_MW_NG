@@ -7,36 +7,52 @@ class FahrenLogik:
     
     def __init__(self):
         self.v_soll = 0.0             
-        self.d_soll = 0.5             
-        self.marker_id = -1            
-        self.abstand_ist = 0.0          
+        self.d_soll = 0.5  
 
-        # TODO: Startwerte, am Roboter einstellen
+        self.marker_id = -1      # kein Marker erkann = -1      
+        self.abstand_ist = 0.0     
+        self.marker_erkannt = False
+
+        self.abstand_ziel = 0.0
+        self.toleranz_abstand = 0.02
+
+        # TODO: WendenLogik und PI-Regeler für Folgen + Startwerte, am Roboter einstellen
         self.quer = QuerRegler(kp=1.5, omega_max=1.0)
-        #self.wenden = WendenLogik(k=1.5, omega_max=1.5, toleranz=0.03)
-        self.laengs_fahren = LaengsRegler(kp=0.5, ki=0.0)     # P
-        #self.laengs_folgen = LaengsRegler(kp=0.6, ki=0.09)    # PI
+        self.laengs_fahren = LaengsRegler(kp=0.5)  
 
-    def setze_geschwindigkeit(self, v: float):
-        return
+    def setze_geschwindigkeit(self, v):
+        self.v_soll = v
 
-    def setze_abstand(self, d: float):
+    def setze_abstand(self, d):
+        self.d_soll = d
+    
+    def setze_orientierung(self, x, y, z, w):
         return
     
-    def setze_orientierung(self, x: float, y: float, z: float, w: float):
-        return
-    
-    def marker_empfangen(self, id: int, erkannt: bool, abstand: float, winkel: float):
-        return
+    def marker_empfangen(self, id, erkannt, abstand, winkel):
+        if id == -1:
+            return
 
-    def starte_fahren(self, marker_id: int, abstand_ziel: float):
-        return
+        if id != self.marker_id:
+            return
+
+        self.marker_erkannt = erkannt
+        if erkannt:
+            self.abstand_ist = abstand
+            self.qeur.berechne_auslenkung(winkel)
+        
+
+    def starte_fahren(self, marker_id, abstand_ziel):
+        self.marker_id = marker_id
+        self.abstand_ziel = abstand_ziel
 
     def fahrbefehl(self):
-        return
+        v = self.laengs_fahren.berechne_v(self.abstand_ist, self.abstand_ziel, self.v_soll)
+        omega = self.quer.berechne_omega()
+        return(v, omega)
 
     def fahren_fertig(self):
-        return
+        return abs(self.abstand_ist - self.abstand_ziel) < self.toleranz_abstand
 
     def starte_folgen(self, marker_id: int):
         return
