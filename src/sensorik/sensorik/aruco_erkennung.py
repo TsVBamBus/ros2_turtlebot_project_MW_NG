@@ -51,7 +51,7 @@ class ArucoErkennung:
         """Ein Bild auswerten.
         Rueckgabe:
           None  -> kein Kamerabild
-          Liste -> Dictionaries mit 'id', 'abstand' (m), 'winkel' (Grad)
+          Liste -> Dictionaries mit 'id', 'abstand' (m), 'winkel' (rad)
           Leere Liste -> kein Marker erkannt 
         """
         ok, bild = self.kamera.read()
@@ -82,7 +82,7 @@ class ArucoErkennung:
                     # Abstand ohne Hoehe y: zaehlt nur die Entfernung im Rohr.
                     'abstand': float(math.sqrt(x * x + z * z)),
                     # Positiv = Marker rechts der Blickrichtung.
-                    'winkel': math.degrees(math.atan2(x, z)),
+                    'winkel': math.atan2(x, z),
                 })
 
         return ergebnisse

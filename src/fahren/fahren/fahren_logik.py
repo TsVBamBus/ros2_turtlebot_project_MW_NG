@@ -31,6 +31,7 @@ class FahrenLogik:
     
     def marker_empfangen(self, id, erkannt, abstand, winkel):
         if id == -1:
+            self.marker_erkannt = False #eingebaut damit marker_erkannt auf False gesetzt wird, wenn kein Marker erkannt wird
             return
 
         if id != self.marker_id:
@@ -47,6 +48,8 @@ class FahrenLogik:
         self.abstand_ziel = abstand_ziel
 
     def fahrbefehl(self):
+        if not self.marker_erkannt:
+            return (0.0, 0.0) #wenn nix erkannt wird stoppen, später kann man auch eine andere Strategie einbauen, z.B. weiterfahren, bis Marker wieder erkannt wird
         v = self.laengs_fahren.berechne_v(self.abstand_ist, self.abstand_ziel, self.v_soll)
         omega = self.quer.berechne_omega()
         return(v, omega)

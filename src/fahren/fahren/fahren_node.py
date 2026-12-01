@@ -20,7 +20,9 @@ class FahrenNode(Node):
         super().__init__('fahren_node')
         self.logik = FahrenLogik()
 
-        time_hz = 0.05 # --> 20Hz
+        self.ID_ROHRENDE = 4
+
+        self.time_hz = 0.05 # --> 20Hz
 
         gruppe = ReentrantCallbackGroup() # -->für parallel Callbacks
 
@@ -56,7 +58,7 @@ class FahrenNode(Node):
 
     
     def fahren_execute(self, goal_handle: ServerGoalHandle):
-        self.logik.starte_fahren(ID_ROHRENDE, goal_handle.request.abstand_aruco) #TODO: ID_ROHRENDE einfügen
+        self.logik.starte_fahren(self.ID_ROHRENDE, goal_handle.request.abstand_aruco) #TODO: ID_ROHRENDE einfügen
         feedback = FahrenRohr.Feedback()
 
         while rclpy.ok():
