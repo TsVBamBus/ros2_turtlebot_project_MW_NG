@@ -29,7 +29,7 @@ class SystemLogik:
             self.rohr_vorne_erkannt = erkannt
         elif id == self.id_robot_hinten:
             self.robot_hinten_erkannt = erkannt
-        elif id == self.robot_vorne_erkannt:
+        elif id == self.id_robot_vorne:
             self.robot_vorne_erkannt = erkannt
 
         self.zustand = self.naechster_zustand()

@@ -70,16 +70,16 @@ class SystemNode(Node):
         if self.aktives_ziel is not None:
             self.aktives_ziel.cancel_goal_async()
             self.aktives_ziel = None
-        self.pub_cmd_vel.publish(Twist(0.0, 0.0)) #beim wechseln zwischen Zuständen kurz anhalten
+        self.pub_cmd_vel.publish(Twist()) #beim wechseln zwischen Zuständen kurz anhalten
 
-        if self.zustand == Zustand.FAHREN or self.zustand == Zustand.FOLGEN or self.zustand == Zustand.WENDEN:
+        if zustand == Zustand.FAHREN or zustand == Zustand.FOLGEN or zustand == Zustand.WENDEN:
             self.starte_action(zustand) 
 
         #INTI und FEHLER Behandlung
 
 
     def starte_action(self, zustand: Zustand):
-        if self.zustand == Zustand.FAHREN:
+        if zustand == Zustand.FAHREN:
             goal = FahrenRohr.Goal()
             goal.abstand_aruco = self.abstand_rohrende_marker
 

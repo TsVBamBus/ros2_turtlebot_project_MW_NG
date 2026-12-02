@@ -33,6 +33,9 @@ class FahrenLogik:
         if id == -1:
             self.marker_erkannt = False #eingebaut damit marker_erkannt auf False gesetzt wird, wenn kein Marker erkannt wird
             return
+        
+         if id != self.marker_id:
+            return
 
         self.marker_erkannt = erkannt
         if erkannt:
@@ -43,6 +46,7 @@ class FahrenLogik:
     def starte_fahren(self, marker_id, abstand_ziel):
         self.marker_id = marker_id
         self.abstand_ziel = abstand_ziel
+        self.marker_erkannt = False
 
     def fahrbefehl(self):
         if not self.marker_erkannt:
@@ -52,7 +56,7 @@ class FahrenLogik:
         return(v, omega)
 
     def fahren_fertig(self):
-        return (self.abstand_ist - self.abstand_ziel) < self.toleranz_abstand 
+        return self.marker_erkannt and self.abstand_ist - self.abstand_ziel < self.toleranz_abstand
 
     def starte_folgen(self, marker_id: int):
         return
