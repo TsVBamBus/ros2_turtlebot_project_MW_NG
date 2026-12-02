@@ -20,7 +20,7 @@ class FahrenNode(Node):
         super().__init__('fahren_node')
         self.logik = FahrenLogik()
 
-        self.ID_ROHRENDE = 4
+        self.id_rohrende = 4
 
         self.time_hz = 0.05 # --> 20Hz
 
@@ -58,7 +58,7 @@ class FahrenNode(Node):
 
     
     def fahren_execute(self, goal_handle: ServerGoalHandle):
-        self.logik.starte_fahren(self.ID_ROHRENDE, goal_handle.request.abstand_aruco) #TODO: ID_ROHRENDE einfügen
+        self.logik.starte_fahren(self.id_rohrende, goal_handle.request.abstand_aruco) #id_rohrende nicht in der Self Klasse
         feedback = FahrenRohr.Feedback()
 
         while rclpy.ok():
