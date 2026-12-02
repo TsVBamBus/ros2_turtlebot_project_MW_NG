@@ -11,6 +11,8 @@ class FahrenLogik:
         self.v_soll = 0.0             
         self.d_soll = 0.5  
 
+        self.cos_exponent = 50.0  
+              # exponent für die Berechnung der Geschwindigkeit in Abhängigkeit vom Winkel, größerer Wert = stärkeres Abbremsen bei großen Winkeln
         self.marker_id = -1      # kein Marker erkann = -1      
         self.abstand_ist = None     
         self.marker_erkannt = False
@@ -58,7 +60,7 @@ class FahrenLogik:
         if self.ziel_erreicht or not self.marker_erkannt:
             return (0.0, 0.0)       #wenn nix erkannt wird stoppen, später kann man auch eine andere Strategie einbauen, z.B. weiterfahren, bis Marker wieder erkannt wird
         v = self.laengs_fahren.berechne_v(self.abstand_ist, self.abstand_ziel, self.v_soll)
-        v *= max(0.0, math.cos(self.quer.auslenkwinkel)**50)
+        v *= max(0.0, math.cos(self.quer.auslenkwinkel)**self.cos_exponent) # verringert die Geschwindigkeit, wenn der Winkel groß ist, damit der Roboter nicht zu schnell um die Kurve fährt
         omega = self.quer.berechne_omega()
         return(v, omega)
 
