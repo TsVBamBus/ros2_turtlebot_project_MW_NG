@@ -17,8 +17,8 @@ class FahrenLogik:
         self.toleranz_abstand = 0.02
 
         # TODO: WendenLogik und PI-Regeler für Folgen + Startwerte, am Roboter einstellen
-        self.quer = QuerRegler(kp=1.5, omega_max=1.0)
-        self.laengs_fahren = LaengsRegler(kp=0.5)  
+        self.quer = QuerRegler(kp=1.0, omega_max=1.0)
+        self.laengs_fahren = LaengsRegler(kp=0.05)  
 
     def setze_geschwindigkeit(self, v):
         self.v_soll = v
@@ -52,6 +52,7 @@ class FahrenLogik:
         if not self.marker_erkannt:
             return (0.0, 0.0) #wenn nix erkannt wird stoppen, später kann man auch eine andere Strategie einbauen, z.B. weiterfahren, bis Marker wieder erkannt wird
         v = self.laengs_fahren.berechne_v(self.abstand_ist, self.abstand_ziel, self.v_soll)
+        v *= max(0.0, math.cos(winkel)**50)
         omega = self.quer.berechne_omega()
         return(v, omega)
 

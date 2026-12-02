@@ -65,7 +65,7 @@ class FahrenNode(Node):
             if goal_handle.is_cancel_requested:
                 self.sende_cmd(0.0, 0.0)
                 goal_handle.canceled()
-                return FahrenRohr.Result(success=False)
+src/sensorik                return FahrenRohr.Result(success=False)
 
             if self.logik.fahren_fertig():
                 break

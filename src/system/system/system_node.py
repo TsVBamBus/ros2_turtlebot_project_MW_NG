@@ -23,7 +23,7 @@ class SystemNode(Node):
         self.id_robot_hinten = 3
         self.id_robot_vorne = 4
 
-        self.abstand_rohrende_marker = 0.2     # 20cm Abstand zum Marker bevor fahren beendet wird
+        self.abstand_rohrende_marker = 0.3     # 30cm Abstand zum Marker bevor fahren beendet wird
 
         self.logik = SystemLogik(id_rohr_hinten=self.id_rohr_hinten, id_rohr_vorne=self.id_rohr_vorne, id_robot_hinten=self.id_robot_hinten, id_robot_vorne=self.id_robot_vorne)
         self.sollwerte = Sollwerte()
