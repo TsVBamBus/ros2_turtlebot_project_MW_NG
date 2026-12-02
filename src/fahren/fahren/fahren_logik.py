@@ -1,3 +1,5 @@
+import math
+
 from fahren.laengs_regler import LaengsRegler
 from fahren.quer_regler import QuerRegler
 from fahren.wenden_logik import WendenLogik
@@ -10,11 +12,13 @@ class FahrenLogik:
         self.d_soll = 0.5  
 
         self.marker_id = -1      # kein Marker erkann = -1      
-        self.abstand_ist = 0.0     
+        self.abstand_ist = None     
         self.marker_erkannt = False
 
-        self.abstand_ziel = 0.5
+        self.abstand_ziel = None
         self.toleranz_abstand = 0.02
+
+        self.ziel_erreicht = False
 
         # TODO: WendenLogik und PI-Regeler für Folgen + Startwerte, am Roboter einstellen
         self.quer = QuerRegler(kp=1.0, omega_max=1.0)
@@ -41,6 +45,8 @@ class FahrenLogik:
         if erkannt:
             self.abstand_ist = abstand
             self.quer.berechne_auslenkung(winkel)
+        if (self.abstand_ist - self.abstand_ziel) < self.toleranz_abstand:
+            self.ziel_erreicht = True
         
 
     def starte_fahren(self, marker_id, abstand_ziel):
@@ -49,15 +55,15 @@ class FahrenLogik:
         self.marker_erkannt = False
 
     def fahrbefehl(self):
-        if not self.marker_erkannt:
-            return (0.0, 0.0) #wenn nix erkannt wird stoppen, später kann man auch eine andere Strategie einbauen, z.B. weiterfahren, bis Marker wieder erkannt wird
+        if self.ziel_erreicht or not self.marker_erkannt:
+            return (0.0, 0.0)       #wenn nix erkannt wird stoppen, später kann man auch eine andere Strategie einbauen, z.B. weiterfahren, bis Marker wieder erkannt wird
         v = self.laengs_fahren.berechne_v(self.abstand_ist, self.abstand_ziel, self.v_soll)
-        v *= max(0.0, math.cos(winkel)**50)
+        v *= max(0.0, math.cos(self.quer.auslenkwinkel)**50)
         omega = self.quer.berechne_omega()
         return(v, omega)
 
     def fahren_fertig(self):
-        return self.marker_erkannt and (self.abstand_ist-self.abstand_ziel) < self.toleranz_abstand
+        return self.ziel_erreicht
 
     def starte_folgen(self, marker_id: int):
         return

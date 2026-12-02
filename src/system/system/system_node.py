@@ -6,6 +6,7 @@ from rclpy.action import ActionClient
 from rclpy.node import Node
 from rclpy.task import Future
 from std_msgs.msg import Float32
+from action_msgs.msg import GoalStatus
 
 from system.sollwerte import Sollwerte
 from system.system_logik import SystemLogik
@@ -102,7 +103,7 @@ class SystemNode(Node):
 
     def fahren_fertig_callback(self, ergebnis: Future):
         antwort = ergebnis.result()
-        if antwort.status != False:
+        if antwort.status != GoalStatus.STATUS_SUCCEEDED:
             return
         self.aktives_ziel = None
         alter_zustand = self.logik.zustand
