@@ -18,7 +18,7 @@ class FahrenLogik:
 
         # TODO: WendenLogik und PI-Regeler für Folgen + Startwerte, am Roboter einstellen
         self.quer = QuerRegler(kp=1.0, omega_max=1.0)
-        self.laengs_fahren = LaengsRegler(kp=0.05)  
+        self.laengs_fahren = LaengsRegler(kp=0.5)  
 
     def setze_geschwindigkeit(self, v):
         self.v_soll = v
@@ -34,7 +34,7 @@ class FahrenLogik:
             self.marker_erkannt = False #eingebaut damit marker_erkannt auf False gesetzt wird, wenn kein Marker erkannt wird
             return
         
-         if id != self.marker_id:
+        if id != self.marker_id:
             return
 
         self.marker_erkannt = erkannt
