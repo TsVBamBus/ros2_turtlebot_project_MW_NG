@@ -58,14 +58,14 @@ class FahrenNode(Node):
 
     
     def fahren_execute(self, goal_handle: ServerGoalHandle):
-        self.logik.starte_fahren(self.id_rohrende, goal_handle.request.abstand_aruco) #id_rohrende nicht in der Self Klasse
+        self.logik.starte_fahren(self.id_rohrende, 0.5) #id_rohrende nicht in der Self Klasse goal_handle.request.abstand_aruco
         feedback = FahrenRohr.Feedback()
 
         while rclpy.ok():
             if goal_handle.is_cancel_requested:
                 self.sende_cmd(0.0, 0.0)
                 goal_handle.canceled()
-src/sensorik                return FahrenRohr.Result(success=False)
+                return FahrenRohr.Result(success=False)
 
             if self.logik.fahren_fertig():
                 break

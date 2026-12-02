@@ -13,7 +13,7 @@ class FahrenLogik:
         self.abstand_ist = 0.0     
         self.marker_erkannt = False
 
-        self.abstand_ziel = 0.0
+        self.abstand_ziel = 0.5
         self.toleranz_abstand = 0.02
 
         # TODO: WendenLogik und PI-Regeler für Folgen + Startwerte, am Roboter einstellen
@@ -57,7 +57,7 @@ class FahrenLogik:
         return(v, omega)
 
     def fahren_fertig(self):
-        return self.marker_erkannt and self.abstand_ist - self.abstand_ziel < self.toleranz_abstand
+        return self.marker_erkannt and (self.abstand_ist-self.abstand_ziel) < self.toleranz_abstand
 
     def starte_folgen(self, marker_id: int):
         return
