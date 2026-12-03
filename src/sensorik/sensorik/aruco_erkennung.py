@@ -18,6 +18,7 @@ class ArucoErkennung:
             69: 0.075,
         }
         self.anzahl_marker = len(self.marker_groessen)
+        self.offset = 0.0  # Linse und Gehäuse haben eine gewisse Dicke, daher ist der Abstand zum Marker etwas kleiner als der Abstand zur Kamera. In Metern.
 
         # 3D-Eckpunkte jedes Markers in Metern, Nullpunkt = Markermitte.
         # Reihenfolge wie bei OpenCV: oben links, oben rechts, unten rechts, unten links. 
@@ -80,7 +81,7 @@ class ArucoErkennung:
                 ergebnisse.append({
                     'id': marker_id,
                     # Abstand ohne Hoehe y: zaehlt nur die Entfernung im Rohr.
-                    'abstand': float(math.sqrt(x * x + z * z)),
+                    'abstand': float(math.sqrt(x * x + z * z) - self.offset),
                     # Positiv = Marker rechts der Blickrichtung.
                     'winkel': math.atan2(x, z),
                 })

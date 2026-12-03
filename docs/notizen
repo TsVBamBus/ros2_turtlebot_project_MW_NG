@@ -45,3 +45,11 @@ systemlogic 23-26: warum?
 querregler 6/arucoerkennung 85 : auf radiant oder grad einigen 
 fahren/fahren/fahren_node.py, Z. 62–75, zusammen mit fahren_logik.py, Z. 33–34 und 49–52	Fahrschleife ohne Prüfung von marker_erkannt
 --> fährt bei keiner erkennung einfach weiter
+
+Notizen zum Fahren im Rohr Termin:
+Ablauf:
+Motoren und cameranode auf dem pi starten
+fahren und system node starten und geschwindigkeit schicken
+fahren node muss vor System node gestartet werden
+es wird sofort in zustand fahren gewechselt und bei erreichtem goal geht es in Fehler(beide nodes müssen neu gestartet werden)
+bei nichterkennung des markers bleibt die action aktiv

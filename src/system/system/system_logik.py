@@ -52,6 +52,6 @@ class SystemLogik:
         if self.zustand == Zustand.INIT:
             return Zustand.FAHREN
 
-        #TODO: Zustandsänderungen für die anderen Zustände sind hier zu implementieren
+        #TODO: Zustandsänderungen für die anderen Zustände implementieren
         
         return self.zustand
