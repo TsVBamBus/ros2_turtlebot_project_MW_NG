@@ -1,6 +1,6 @@
 class QuerRegler:
 
-    def __init__(self, kp, omega_max): #TODO: omega_max zu omega_soll
+    def __init__(self, kp, omega_max): 
         self.kp = kp                    
         self.omega_max = omega_max  # [rad/s]    
         self.auslenkwinkel = 0.0    # [rad]    

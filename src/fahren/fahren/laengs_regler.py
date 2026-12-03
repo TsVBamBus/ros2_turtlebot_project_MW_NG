@@ -1,6 +1,6 @@
 class LaengsRegler:
     
-    def __init__(self, kp, ki = 0.0,): # Standartimplementierung eines P-Reglers durch ki = 0.0
+    def __init__(self, kp, ki = 0.0): # Standartimplementierung eines P-Reglers durch ki = 0.0
         self.kp = kp
         self.ki = ki                                   
         self.integral = 0.0
@@ -15,7 +15,7 @@ class LaengsRegler:
         
         abstand_fehler = abstand - sollabstand
 
-        #TODO: implementierung Anit-WindUp des I-Teils der PI Reglers
+        #TODO: implementierung des I-Teils der PI Reglers
         
         v = self.kp * abstand_fehler + self.ki * self.integral
         

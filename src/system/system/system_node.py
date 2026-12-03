@@ -102,6 +102,7 @@ class SystemNode(Node):
 
 
     def fahren_fertig_callback(self, ergebnis: Future):
+        self.get_logger().info('fahren fertig')
         antwort = ergebnis.result()
         if antwort.status != GoalStatus.STATUS_SUCCEEDED:
             return

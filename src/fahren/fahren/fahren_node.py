@@ -56,6 +56,10 @@ class FahrenNode(Node):
         q = msg.orientation
         self.logik.setze_orientierung(q.x, q.y, q.z, q.w)
 
+
+    #def fahren_goal_callback(self, goal_request):
+        #TODO: goal_callback implementieren um die SystemNode zu vervollständigen
+    #    return GoalRequest.ACCEPT
     
     def fahren_execute(self, goal_handle: ServerGoalHandle):
         self.logik.starte_fahren(self.id_rohrende, goal_handle.request.abstand_aruco) #id_rohrende nicht in der Self Klasse goal_handle.request.abstand_aruco
