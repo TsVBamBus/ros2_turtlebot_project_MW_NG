@@ -1,7 +1,6 @@
 import math
 
-from fahren.laengs_regler import LaengsRegler
-from fahren.quer_regler import QuerRegler
+from fahren.regler import Regler
 from fahren.wenden_logik import WendenLogik
 
 
@@ -11,7 +10,6 @@ class FahrenLogik:
         self.v_soll = 0.0             
         self.d_soll = 0.5  
 
-        self.cos_exponent = 50.0  # exponent für die Berechnung der Geschwindigkeit in Abhängigkeit vom Winkel, größerer Wert = stärkeres Abbremsen bei großen Winkeln
         self.marker_id = -1      # kein Marker erkann = -1      
         self.abstand_ist = None     
         self.marker_erkannt = False
@@ -22,8 +20,12 @@ class FahrenLogik:
         self.ziel_erreicht = False
 
         # TODO: WendenLogik und PI-Regeler für Folgen + Startwerte, am Roboter einstellen
-        self.quer = QuerRegler(kp=1.0, omega_max=1.0)
-        self.laengs_fahren = LaengsRegler(kp=0.5)  
+        self.winkel_ist = 0.0           # [rad], positiv = Marker rechts
+        self.omega_max = 1.0   
+        self.lin_winkel = math.pi / 4         # Winkel für die Linearabschwaechung des P-Reglers, größerer Wert = weniger Abschwaechung
+    
+        self.laengs = Regler(kp=0.5, grenzwinkel=self.lin_winkel)  # Abstand -> v, mit Abbremsen
+        self.quer = Regler(kp=1.0)                             # Winkel  -> omega, ohne 
 
     def setze_geschwindigkeit(self, v):
         self.v_soll = v
@@ -45,7 +47,7 @@ class FahrenLogik:
         self.marker_erkannt = erkannt
         if erkannt:
             self.abstand_ist = abstand
-            self.quer.berechne_auslenkung(winkel)
+            self.winkel_ist = winkel
         if (self.abstand_ist - self.abstand_ziel) < self.toleranz_abstand:
             self.ziel_erreicht = True
         
@@ -57,11 +59,13 @@ class FahrenLogik:
 
     def fahrbefehl(self):
         if self.ziel_erreicht or not self.marker_erkannt:
-            return (0.0, 0.0)       #wenn nix erkannt wird stoppen, später kann man auch eine andere Strategie einbauen, z.B. weiterfahren, bis Marker wieder erkannt wird
-        v = self.laengs_fahren.berechne_v(self.abstand_ist, self.abstand_ziel, self.v_soll)
-        v *= max(0.0, math.cos(self.quer.auslenkwinkel)**self.cos_exponent) # verringert die Geschwindigkeit, wenn der Winkel groß ist, damit der Roboter nicht zu schnell um die Kurve fährt
-        omega = self.quer.berechne_omega()
-        return(v, omega)
+            return (0.0, 0.0)
+        
+        omega = self.quer.berechne(-self.winkel_ist, -self.omega_max, self.omega_max) # Drehung: Sollwinkel 0, Fehler = Soll - Ist = -winkel
+
+        v = self.laengs.berechne(self.abstand_ist - self.abstand_ziel, 0.0, self.v_soll, winkel=self.winkel_ist) # Geschwindigkeit: Fehler = Abstand - Zielabstand, abgeschwaecht ueber den Winkel
+
+        return (v, omega)
 
     def fahren_fertig(self):
         return self.ziel_erreicht
