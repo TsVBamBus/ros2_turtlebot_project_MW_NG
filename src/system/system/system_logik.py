@@ -2,9 +2,8 @@ from system.zustand import Zustand
 
 class SystemLogik:
 
-    def __init__(self, id_rohr_hinten: int, id_rohr_vorne: int,
-                 id_robot_hinten: int, id_robot_vorne: int,
-                 timeout: float = 0.5):
+    def __init__(self, id_rohr_hinten: int, id_rohr_vorne: int, id_robot_hinten: int, id_robot_vorne: int):
+
         self.zustand = Zustand.INIT
 
         self.id_rohr_hinten = id_rohr_hinten
@@ -16,24 +15,43 @@ class SystemLogik:
         self.rohr_vorne_erkannt = False
         self.robot_hinten_erkannt = False
         self.robot_vorne_erkannt = False
-
-        self.timeout = timeout          
-        self.letzter_befehl = 0.0       
+    
 
     def marker_empfangen(self, id: int, erkannt: bool, abstand: float):
-        return
+        if id == -1:
+            self.rohr_hinten_erkannt = False
+            self.rohr_vorne_erkannt = False
+            self.robot_hinten_erkannt = False
+            self.robot_vorne_erkannt = False
+        elif id == self.id_rohr_hinten:
+            self.rohr_hinten_erkannt = erkannt
+        elif id == self.id_rohr_vorne:
+            self.rohr_vorne_erkannt = erkannt
+        elif id == self.id_robot_hinten:
+            self.robot_hinten_erkannt = erkannt
+        elif id == self.id_robot_vorne:
+            self.robot_vorne_erkannt = erkannt
+
+        self.zustand = self.naechster_zustand()
 
     def wenden_fertig(self):
         return
 
     def fahren_fertig(self):
-        return
+        if self.zustand == Zustand.FAHREN:
+
+            
+            #eigentliche nächster Zustand wenden
+
+
+            #Vorläufige Abbruchbedingung für Testzwecke
+            self.zustand = Zustand.FEHLER
+
 
     def naechster_zustand(self):
-        return
+        if self.zustand == Zustand.INIT:
+            return Zustand.FAHREN
 
-    def befehl_erlaubt(self, zeit: float):
-        return
-
-    def watchdog_ausgeloest(self, zeit: float):
-        return
+        #TODO: Zustandsänderungen für die anderen Zustände sind hier zu implementieren
+        
+        return self.zustand

@@ -1,25 +1,53 @@
 import rclpy
 from rclpy.node import Node
 
+from interface_package.msg import ArucoMarker
 from sensorik.aruco_erkennung import ArucoErkennung
 
 
-class CameraNode(Node):
+class CameraNode(Node):#ROS2-Node, der die ArUco-Erkennung aufruft und die Ergebnisse publiziert
     
+
     def __init__(self):
         super().__init__('camera_node')
+
+        self.qos = 10
+        self.af = 0.1 #Auswertungswartezeit in Sekunden (10 Hz)
         self.logik = ArucoErkennung()
 
-        # TODO: create_publisher(ArucoMarker, ...)
-        self.pub_marker = None
+        # Publisher auf /aruco/marker, Warteschlange 10 Nachrichten.
+        self.pub_marker = self.create_publisher(
+            ArucoMarker, '/aruco/marker', self.qos)
 
-        # TODO: create_timer(..., self.timer_callback)
-        self.timer = None
+        self.timer = self.create_timer(self.af, self.timer_callback)
 
         self.get_logger().info('camera_node gestartet')
 
     def timer_callback(self):
-        return
+        ergebnisse = self.logik.erkenne()
+
+        # Kein Kamerabild: nichts senden, nur warnen.
+        if ergebnisse is None:
+            self.get_logger().warn('Kein Bild bekommen')
+            return
+
+        # Keine Marker erkannt: Nachricht mit erkannt=False senden.
+        if len(ergebnisse) == 0:
+            self.sende(False, -1, 0.0, 0.0)
+            return
+
+        # Pro Marker eine Nachricht.
+        for m in ergebnisse:
+            self.sende(True, m['id'], m['abstand'], m['winkel'])
+
+    def sende(self, erkannt, marker_id, abstand, winkel):
+        nachricht = ArucoMarker()
+        nachricht.header.stamp = self.get_clock().now().to_msg()
+        nachricht.erkannt = erkannt
+        nachricht.id = marker_id
+        nachricht.abstand = abstand
+        nachricht.winkel = winkel
+        self.pub_marker.publish(nachricht)
 
 
 def main():
@@ -30,8 +58,11 @@ def main():
     except KeyboardInterrupt:
         pass
     finally:
+        # Kamera freigeben und Node sauber beenden.
+        node.logik.schliessen()
         node.destroy_node()
-        rclpy.shutdown()
+        if rclpy.ok():
+            rclpy.shutdown()
 
 
 if __name__ == '__main__':

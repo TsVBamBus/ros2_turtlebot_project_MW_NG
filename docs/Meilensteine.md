@@ -1,16 +1,16 @@
-M1 (bis 12.11): Setup und Architektur
+M1 (bis 12.11): Setup und Architektur -done
     Einarbeitung aller Teammitglieder
     Architektur für das Projekt erstellen
     Empfangen von Kamerabildern
 
 
-M2 (bis 26.11): ArUco-Erkennung und Verarbeitung, sowie Architektur finalisieren
+M2 (bis 26.11): ArUco-Erkennung und Verarbeitung, sowie Architektur finalisieren -- done
     Erkennen und Unterscheiden von ArUco Markern
     sicheres Erkennen der Marker(Lichtverhältnisse, Platzierung(Abstand und Höhe) und Größe des Markers)
     Fertigstellung der Architektur
 
 
-M3 (bis 03.12): Fahrt im Rohr
+M3 (bis 03.12): Fahrt im Rohr -- TODO
     Fahrt mit Soll-Geschwindigkeit und Spurhaltung --> Regler mithilfe von ArUco Marker oder Linienerkennung
  
 

@@ -7,7 +7,7 @@ abbruchbedingung timer/nach n false messages (je nach dem ob erkannt mitgeschick
 LängsRegler für Folgen definieren -- done
 Watchdog in Klassendiagramm -- done 
 Subscriber als Attribut hinzufügen  -- done
-Klassendiagramm in Code implementieren
+Klassendiagramm in Code implementieren -- done
 
 
 scp aruco_skripte/aruco_abstand_test.py ubuntu@10.42.0.1:~/
@@ -19,8 +19,29 @@ ToDo Niklas:
     p regler für fahren
     pi regler für folgen --> gleiche klasse verschiedene instanzen
     implementieren des LängsRegler und QuerRegler
+    implementieren der zugehörigen Logik und ROS Methoden
 
 
 Designentscheidungen:
     LängsRegler auch für FahrenRohr 
         --> warum überhaupt 2 Packages für fahren und folgen ?
+
+26.11:
+Fehlermeldung bei keinem Marker und bei keiner Nachricht
+schauen ob man eine fehlermeldung ausgeben lassen will bei der Kalibrierung
+kein float array sondern eigene message
+delay überprüfen
+
+ToDos:
+Fehlermeldung bei der kalibierung einbauen
+message nicht nur als float sondern eigene message struktur
+delay prüfen
+QoS und Timer als Variable und nicht als Magic number
+
+Fragen:
+ID_ROHRENDE fahrennode 59: muss noch ausgefüllt werden?
+fahrennode 23 und 75: warum kein self?
+systemlogic 23-26: warum?
+querregler 6/arucoerkennung 85 : auf radiant oder grad einigen 
+fahren/fahren/fahren_node.py, Z. 62–75, zusammen mit fahren_logik.py, Z. 33–34 und 49–52	Fahrschleife ohne Prüfung von marker_erkannt
+--> fährt bei keiner erkennung einfach weiter

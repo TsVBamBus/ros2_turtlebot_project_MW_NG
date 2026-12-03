@@ -26,5 +26,7 @@ fehler, kamera_matrix, verzerrung, rvecs, tvecs = cv2.calibrateCamera(
     alle_objektpunkte, alle_ecken, grau.shape[::-1], None, None)
 
 print("Fehler (Pixel):", fehler)
+if fehler > 0.5:
+    print("Warnung: Fehler zu hoch, Kalibrierung ungenau")
 print(kamera_matrix)
 np.savez("kamera_kalibrierung.npz", kamera_matrix=kamera_matrix, verzerrung=verzerrung)
