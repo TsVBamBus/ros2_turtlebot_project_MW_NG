@@ -85,7 +85,7 @@ class SystemNode(Node):
             goal.abstand_aruco = self.abstand_rohrende_marker
 
             future = self.client_fahren.send_goal_async(goal)
-            future.add_done_callback(self.fahren_angenommen_callback)
+            future.add_done_callback(self.fahren_angenommen_callback) #goal_callback noch nicht implementiert --> Standart ACCEPT
 
         #folgen und wenden
 
@@ -106,6 +106,9 @@ class SystemNode(Node):
         antwort = ergebnis.result()
         if antwort.status != GoalStatus.STATUS_SUCCEEDED:
             return
+
+        # andere antwort.status abfragen und behandeln
+
         self.aktives_ziel = None
         alter_zustand = self.logik.zustand
         self.logik.fahren_fertig()
