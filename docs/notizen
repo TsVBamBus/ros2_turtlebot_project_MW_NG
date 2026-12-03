@@ -53,3 +53,14 @@ fahren und system node starten und geschwindigkeit schicken
 fahren node muss vor System node gestartet werden
 es wird sofort in zustand fahren gewechselt und bei erreichtem goal geht es in Fehler(beide nodes müssen neu gestartet werden)
 bei nichterkennung des markers bleibt die action aktiv
+
+Notizen zum Termin:
+COSINUS VERWERFEN den brauch mer net irgentwas mit linearpolarisation oder so (also polar und linear hat er irgentwas gesagt)
+bei Projekten keinen subscriber sondern ein parameter für die geschwindigkeit
+I Regler Euler rückwärts implementieren mit aufsummieren mal zeitabstand
+im zeitbereich bleiben laplace wird nicht gebraucht (eher analyse)
+mit Zeitstempel(Header) arbeiten
+Frequenzen abstimmten, damit Aliasing verhindert werden kann
+Eine Reglerklasse anstatt von Quer und Längs mit drei Instanzen (zwei P-Regler und ein PI-Regler)
+In der Fahren Node lieber eventbasiert anstatt von Zeitgesteuert
+Abfangen ob alte Informationen vorhanden sind --> bei fahrbefehl ,, sonst in der Doku beschrieben (Docstring)
