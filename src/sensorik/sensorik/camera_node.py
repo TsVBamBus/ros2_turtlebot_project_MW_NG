@@ -24,6 +24,8 @@ class CameraNode(Node):#ROS2-Node, der die ArUco-Erkennung aufruft und die Ergeb
         self.get_logger().info('camera_node gestartet')
 
     def timer_callback(self):
+        # Ein Zeitstempel fuer das ganze Bild, vor erkenne(), weil dort zuerst das Bild gelesen wird
+        stempel = self.get_clock().now().to_msg()
         ergebnisse = self.logik.erkenne()
 
         # Kein Kamerabild: nichts senden, nur warnen.
@@ -33,16 +35,16 @@ class CameraNode(Node):#ROS2-Node, der die ArUco-Erkennung aufruft und die Ergeb
 
         # Keine Marker erkannt: Nachricht mit erkannt=False senden.
         if len(ergebnisse) == 0:
-            self.sende(False, -1, 0.0, 0.0)
+            self.sende(stempel, False, -1, 0.0, 0.0)
             return
 
         # Pro Marker eine Nachricht.
         for m in ergebnisse:
-            self.sende(True, m['id'], m['abstand'], m['winkel'])
+            self.sende(stempel, True, m['id'], m['abstand'], m['winkel'])
 
-    def sende(self, erkannt, marker_id, abstand, winkel):
+    def sende(self, stempel, erkannt, marker_id, abstand, winkel):
         nachricht = ArucoMarker()
-        nachricht.header.stamp = self.get_clock().now().to_msg()
+        nachricht.header.stamp = stempel
         nachricht.erkannt = erkannt
         nachricht.id = marker_id
         nachricht.abstand = abstand

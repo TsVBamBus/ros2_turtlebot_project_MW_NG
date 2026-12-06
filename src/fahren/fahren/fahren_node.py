@@ -1,3 +1,4 @@
+import threading
 import time
 from interface_package.action import FahrenRohr, Folgen, Wenden
 from interface_package.msg import ArucoMarker
@@ -22,7 +23,16 @@ class FahrenNode(Node):
 
         self.id_rohrende = 4
 
-        self.time_hz = 0.05 # --> 20Hz
+        # Konstanten
+        self.schleifen_periode = 0.05   # [s] Pruefschleife in fahren_execute (20 Hz)
+        self.watchdog_periode = 0.1     # [s] Watchdog-Timer (10 Hz)
+        self.max_alter = 0.5            # [s] aelter als das -> Messung gilt als veraltet, Stopp
+
+        self.lock = threading.Lock()    # schuetzt self.logik und die Variablen hier drunter
+        self.fahren_aktiv = False       # True, solange ein FahrenRohr-Goal laeuft
+        self.letzter_stempel = None     # [s] Header-Stempel der letzten Messung (fuer dt)
+        self.zeit_letzte_messung = None # [s] Ankunftszeit der letzten Messung (fuer Watchdog)
+        self.letztes_v = 0.0            # zuletzt gesendetes v, fuer das Feedback
 
         gruppe = ReentrantCallbackGroup() # -->für parallel Callbacks
 
@@ -37,24 +47,51 @@ class FahrenNode(Node):
         self.server_folgen = ActionServer(self, Folgen, "folgen", execute_callback=self.folgen_execute, cancel_callback=self.cancel_callback, callback_group=gruppe)
         self.server_wenden = ActionServer(self, Wenden, "wenden", execute_callback=self.wenden_execute, cancel_callback=self.cancel_callback, callback_group=gruppe)
 
+        self.watchdog = self.create_timer(self.watchdog_periode, self.watchdog_callback, callback_group=gruppe)
+
         self.get_logger().info('fahren_node gestartet')
 
 
     def soll_geschwindigkeit_callback(self, msg: float):
-        self.logik.setze_geschwindigkeit(msg.data)
+        with self.lock:
+            self.logik.setze_geschwindigkeit(msg.data)
 
 
     def soll_abstand_callback(self, msg: float):
-        self.logik.setze_abstand(msg.data)
+        with self.lock:
+            self.logik.setze_abstand(msg.data)
 
 
     def aruco_callback(self, msg: ArucoMarker):
-        self.logik.marker_empfangen(msg.id, msg.erkannt, msg.abstand, msg.winkel)
+        # Ereignisgesteuert: jede neue Messung des Zielmarkers = ein Reglerschritt
+        with self.lock:
+            if not self.fahren_aktiv or msg.id != self.logik.marker_id:
+                return
+            stempel = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
+            dt = 0.0 if self.letzter_stempel is None else stempel - self.letzter_stempel
+            self.letzter_stempel = stempel
+            self.zeit_letzte_messung = self.get_clock().now().nanoseconds / 1e9
+            self.logik.marker_empfangen(msg.id, msg.erkannt, msg.abstand, msg.winkel)
+            v, omega = self.logik.fahrbefehl(dt)
+            self.letztes_v = v
+            self.sende_cmd(v, omega)
+
+
+    def watchdog_callback(self):
+        # Stopp, wenn zu lange keine Messung des Zielmarkers kam
+        with self.lock:
+            if not self.fahren_aktiv:
+                return
+            jetzt = self.get_clock().now().nanoseconds / 1e9
+            if self.zeit_letzte_messung is None or jetzt - self.zeit_letzte_messung > self.max_alter:
+                self.letztes_v = 0.0
+                self.sende_cmd(0.0, 0.0)
 
 
     def imu_callback(self, msg: Imu):
         q = msg.orientation
-        self.logik.setze_orientierung(q.x, q.y, q.z, q.w)
+        with self.lock:
+            self.logik.setze_orientierung(q.x, q.y, q.z, q.w)
 
 
     #def fahren_goal_callback(self, goal_request):
@@ -62,25 +99,35 @@ class FahrenNode(Node):
     #    return GoalRequest.ACCEPT
     
     def fahren_execute(self, goal_handle: ServerGoalHandle):
-        self.logik.starte_fahren(self.id_rohrende, goal_handle.request.abstand_aruco) #id_rohrende nicht in der Self Klasse goal_handle.request.abstand_aruco
+        # Rechnet nicht selbst (das macht aruco_callback), prueft nur Abbruch und Ziel
+        with self.lock:
+            self.logik.starte_fahren(self.id_rohrende, goal_handle.request.abstand_aruco)
+            self.letzter_stempel = None
+            self.zeit_letzte_messung = None
+            self.letztes_v = 0.0
+            self.fahren_aktiv = True
         feedback = FahrenRohr.Feedback()
+        abgebrochen = False
 
         while rclpy.ok():
             if goal_handle.is_cancel_requested:
-                self.sende_cmd(0.0, 0.0)
-                goal_handle.canceled()
-                return FahrenRohr.Result(success=False)
-
-            if self.logik.fahren_fertig():
+                abgebrochen = True
                 break
-
-            v, omega = self.logik.fahrbefehl()
-            self.sende_cmd(v, omega)
-            feedback.v_ist = v
+            with self.lock:
+                fertig = self.logik.fahren_fertig()
+                feedback.v_ist = self.letztes_v
+            if fertig:
+                break
             goal_handle.publish_feedback(feedback)
-            time.sleep(self.time_hz)
+            time.sleep(self.schleifen_periode)  # sleep ausserhalb vom Lock
 
-        self.sende_cmd(0.0, 0.0)
+        with self.lock:
+            self.fahren_aktiv = False  # zuerst ausschalten, damit danach kein Callback mehr faehrt
+            self.sende_cmd(0.0, 0.0)
+
+        if abgebrochen:
+            goal_handle.canceled()
+            return FahrenRohr.Result(success=False)
         goal_handle.succeed()
         return FahrenRohr.Result(success=True)
 
