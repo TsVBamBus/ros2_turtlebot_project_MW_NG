@@ -1,0 +1,29 @@
+# Parameter werden hier deklariert wenn nichts drinne stehen werden die Standardwerte im Code genommen
+
+fahren_node:
+  ros__parameters:
+    # Marker
+    id_rohrende: 4              # ArUco-ID am Rohrende, auf die gefahren wird (= id_rohr_vorne)
+
+    # Zeiten [s]
+    schleifen_periode: 0.05     # Pruefschleife in fahren_execute (20 Hz)
+    watchdog_periode: 0.1       # Watchdog-Timer (10 Hz)
+    max_alter: 0.5              # aelter -> Messung veraltet -> Stopp
+
+    # Fahren im Rohr
+    toleranz_abstand: 0.02      # [m] Ziel gilt als erreicht
+    omega_max: 1.0              # [rad/s] maximale Drehgeschwindigkeit
+
+    # Regler (zum Einstellen am Roboter)
+    kp_laengs: 0.5              # Abstand -> v
+    kp_quer: 1.0                # Winkel -> omega
+    grenzwinkel: 0.785398       # [rad] = pi/4, ab hier v = 0
+
+system_node:
+  ros__parameters:
+    # Marker-IDs
+    id_rohr_hinten: 3
+    id_rohr_vorne: 4
+    id_robot_hinten: 1
+    id_robot_vorne: 2
+    abstand_rohrende_marker: 0.3   # [m] hier endet Fahren

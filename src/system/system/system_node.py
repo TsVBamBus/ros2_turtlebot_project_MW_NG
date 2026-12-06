@@ -18,13 +18,13 @@ class SystemNode(Node):
     def __init__(self):
         super().__init__('system_node')
 
-        #TODO: Richtige IDs einfügen
-        self.id_rohr_hinten = 1
-        self.id_rohr_vorne = 2
-        self.id_robot_hinten = 3
-        self.id_robot_vorne = 4
+        # Parameter (Standardwert steht hier, ueberschreibbar in system/config/roboter.yaml)
+        self.id_rohr_hinten = self.declare_parameter('id_rohr_hinten', 3).value
+        self.id_rohr_vorne = self.declare_parameter('id_rohr_vorne', 4).value
+        self.id_robot_hinten = self.declare_parameter('id_robot_hinten', 1).value
+        self.id_robot_vorne = self.declare_parameter('id_robot_vorne', 2).value
 
-        self.abstand_rohrende_marker = 0.3     # 30cm Abstand zum Marker bevor fahren beendet wird
+        self.abstand_rohrende_marker = self.declare_parameter('abstand_rohrende_marker', 0.3).value  # [m] 30cm Abstand zum Marker bevor fahren beendet wird
 
         self.logik = SystemLogik(id_rohr_hinten=self.id_rohr_hinten, id_rohr_vorne=self.id_rohr_vorne, id_robot_hinten=self.id_robot_hinten, id_robot_vorne=self.id_robot_vorne)
         self.sollwerte = Sollwerte()

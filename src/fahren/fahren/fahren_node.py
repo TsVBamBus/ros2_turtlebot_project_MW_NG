@@ -21,12 +21,18 @@ class FahrenNode(Node):
         super().__init__('fahren_node')
         self.logik = FahrenLogik()
 
-        self.id_rohrende = 4
+        # Parameter (Standardwert steht hier, ueberschreibbar in system/config/roboter.yaml)
+        self.id_rohrende = self.declare_parameter('id_rohrende', 4).value
+        self.schleifen_periode = self.declare_parameter('schleifen_periode', 0.05).value  # [s] Pruefschleife in fahren_execute (20 Hz)
+        self.watchdog_periode = self.declare_parameter('watchdog_periode', 0.1).value     # [s] Watchdog-Timer (10 Hz)
+        self.max_alter = self.declare_parameter('max_alter', 0.5).value                   # [s] aelter -> Messung veraltet, Stopp
 
-        # Konstanten
-        self.schleifen_periode = 0.05   # [s] Pruefschleife in fahren_execute (20 Hz)
-        self.watchdog_periode = 0.1     # [s] Watchdog-Timer (10 Hz)
-        self.max_alter = 0.5            # [s] aelter als das -> Messung gilt als veraltet, Stopp
+        # Werte an die Logik geben (FahrenLogik selbst bleibt unveraendert)
+        self.logik.toleranz_abstand = self.declare_parameter('toleranz_abstand', 0.02).value
+        self.logik.omega_max = self.declare_parameter('omega_max', 1.0).value
+        self.logik.laengs.kp = self.declare_parameter('kp_laengs', 0.5).value
+        self.logik.laengs.grenzwinkel = self.declare_parameter('grenzwinkel', 0.785398).value
+        self.logik.quer.kp = self.declare_parameter('kp_quer', 1.0).value
 
         self.lock = threading.Lock()    # schuetzt self.logik und die Variablen hier drunter
         self.fahren_aktiv = False       # True, solange ein FahrenRohr-Goal laeuft
