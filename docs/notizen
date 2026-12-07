@@ -46,6 +46,8 @@ querregler 6/arucoerkennung 85 : auf radiant oder grad einigen
 fahren/fahren/fahren_node.py, Z. 62–75, zusammen mit fahren_logik.py, Z. 33–34 und 49–52	Fahrschleife ohne Prüfung von marker_erkannt
 --> fährt bei keiner erkennung einfach weiter
 
+
+03.12:
 Notizen zum Fahren im Rohr Termin:
 Ablauf:
 Motoren und cameranode auf dem pi starten
