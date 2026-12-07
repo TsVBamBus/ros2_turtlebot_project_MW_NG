@@ -21,7 +21,7 @@ def generate_launch_description():
 
         # 3. Geschwindigkeit einmal schicken (nur zum Testen, faellt spaeter weg)
         TimerAction(period=4.0, actions=[
-            ExecuteProcess(cmd=['ros2', 'topic', 'pub', '--once', '/geschwindigkeit',
+            ExecuteProcess(cmd=['ros2', 'topic', 'pub', '--once', 'geschwindigkeit',
                                 'std_msgs/msg/Float32', '{data: 0.1}'], output='screen'),
         ]),
     ])

@@ -30,7 +30,7 @@ class SystemLogik:
         elif id == self.id_robot_hinten:
             self.robot_hinten_erkannt = erkannt
         elif id == self.id_robot_vorne:
-            self.robot_vorne_erkannt = erkannt
+            self.robot_vorne_erkannt = erkannt #Reihenfolge nach wichtigkeit der Marker sortieren?
 
         self.zustand = self.naechster_zustand()
 
