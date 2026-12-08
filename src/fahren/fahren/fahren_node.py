@@ -15,50 +15,84 @@ from fahren.fahren_logik import FahrenLogik
 
 
 class FahrenNode(Node):
-    
+
     def __init__(self):
-        super().__init__('fahren_node')
+        super().__init__("fahren_node")
         self.logik = FahrenLogik()
 
         self.id_rohrende = 4
 
-        self.time_hz = 0.05 # --> 20Hz
+        self.time_hz = 0.05  # --> 20Hz
 
-        gruppe = ReentrantCallbackGroup() # -->für parallel Callbacks
+        gruppe = ReentrantCallbackGroup()  # -->für parallel Callbacks
 
         self.fahren_cmd = self.create_publisher(Twist, "fahren_cmd", 10)
 
-        self.sub_soll_geschwindigkeit = self.create_subscription(Float32, "soll_geschwindigkeit", self.soll_geschwindigkeit_callback, 10, callback_group=gruppe)
-        self.sub_soll_abstand = self.create_subscription(Float32, "soll_abstand", self.soll_abstand_callback, 10, callback_group=gruppe)
-        self.sub_aruco = self.create_subscription(ArucoMarker, "/aruco/marker", self.aruco_callback, 10, callback_group=gruppe)
-        self.sub_imu = self.create_subscription(Imu, "imu", self.imu_callback, 10, callback_group=gruppe)
+        self.sub_soll_geschwindigkeit = self.create_subscription(
+            Float32,
+            "soll_geschwindigkeit",
+            self.soll_geschwindigkeit_callback,
+            10,
+            callback_group=gruppe,
+        )
+        self.sub_soll_abstand = self.create_subscription(
+            Float32,
+            "soll_abstand",
+            self.soll_abstand_callback,
+            10,
+            callback_group=gruppe,
+        )
+        self.sub_aruco = self.create_subscription(
+            ArucoMarker, "/aruco/marker", self.aruco_callback, 10, callback_group=gruppe
+        )
+        self.sub_imu = self.create_subscription(
+            Imu, "imu", self.imu_callback, 10, callback_group=gruppe
+        )
 
-        self.server_fahren = ActionServer(self, FahrenRohr, "fahren_rohr", execute_callback=self.fahren_execute, cancel_callback=self.cancel_callback, callback_group=gruppe)
-        self.server_folgen = ActionServer(self, Folgen, "folgen", execute_callback=self.folgen_execute, cancel_callback=self.cancel_callback, callback_group=gruppe)
-        self.server_wenden = ActionServer(self, Wenden, "wenden", execute_callback=self.wenden_execute, cancel_callback=self.cancel_callback, callback_group=gruppe)
+        self.server_fahren = ActionServer(
+            self,
+            FahrenRohr,
+            "fahren_rohr",
+            execute_callback=self.fahren_execute,
+            cancel_callback=self.cancel_callback,
+            callback_group=gruppe,
+        )
+        self.server_folgen = ActionServer(
+            self,
+            Folgen,
+            "folgen",
+            execute_callback=self.folgen_execute,
+            cancel_callback=self.cancel_callback,
+            callback_group=gruppe,
+        )
+        self.server_wenden = ActionServer(
+            self,
+            Wenden,
+            "wenden",
+            execute_callback=self.wenden_execute,
+            cancel_callback=self.cancel_callback,
+            callback_group=gruppe,
+        )
 
-        self.get_logger().info('fahren_node gestartet')
-
+        self.get_logger().info("fahren_node gestartet")
 
     def soll_geschwindigkeit_callback(self, msg: float):
         self.logik.setze_geschwindigkeit(msg.data)
 
-
     def soll_abstand_callback(self, msg: float):
         self.logik.setze_abstand(msg.data)
 
-
     def aruco_callback(self, msg: ArucoMarker):
         self.logik.marker_empfangen(msg.id, msg.erkannt, msg.abstand, msg.winkel)
-
 
     def imu_callback(self, msg: Imu):
         q = msg.orientation
         self.logik.setze_orientierung(q.x, q.y, q.z, q.w)
 
-    
     def fahren_execute(self, goal_handle: ServerGoalHandle):
-        self.logik.starte_fahren(self.id_rohrende, goal_handle.request.abstand_aruco) #id_rohrende nicht in der Self Klasse goal_handle.request.abstand_aruco
+        self.logik.starte_fahren(
+            self.id_rohrende, goal_handle.request.abstand_aruco
+        )  # id_rohrende nicht in der Self Klasse goal_handle.request.abstand_aruco
         feedback = FahrenRohr.Feedback()
 
         while rclpy.ok():
@@ -80,25 +114,70 @@ class FahrenNode(Node):
         goal_handle.succeed()
         return FahrenRohr.Result(success=True)
 
-
     def folgen_execute(self, goal_handle: ServerGoalHandle):
         return
 
-
     def wenden_execute(self, goal_handle: ServerGoalHandle):
-        return
+        # Wende mit dem gewünschten Suchwinkel starten
+        self.logik.starte_wenden(goal_handle.request.winkel)
 
+        feedback = Wenden.Feedback()
+        result = Wenden.Result()
+        result.success = False
+        result.neue_marker_id = -1
+
+        while rclpy.ok():
+
+            # Prüfen, ob die Action abgebrochen wurde
+            if goal_handle.is_cancel_requested:
+                self.sende_cmd(0.0, 0.0)
+                self.logik.wenden.aktiv = False
+                goal_handle.canceled()
+                return result
+
+            # Prüfen, ob ein neuer Marker gefunden und ausgerichtet wurde
+            if self.logik.wenden_fertig():
+                self.sende_cmd(0.0, 0.0)
+
+                result.success = True
+                result.neue_marker_id = self.logik.neue_marker_id()
+
+                self.logik.wenden.aktiv = False
+                goal_handle.succeed()
+                return result
+
+            # Prüfen, ob die Suche nach 360 Grad erfolglos war
+            if self.logik.wenden_suche_erschoepft():
+                self.sende_cmd(0.0, 0.0)
+
+                self.logik.wenden.aktiv = False
+                goal_handle.abort()
+                return result
+
+            # Drehgeschwindigkeit berechnen und senden
+            v, omega = self.logik.wendebefehl()
+            self.sende_cmd(v, omega)
+
+            # Verbleibenden Suchwinkel als Feedback senden
+            feedback.restwinkel = float(self.logik.restwinkel())
+            goal_handle.publish_feedback(feedback)
+
+            time.sleep(self.time_hz)
+
+        # ROS2 wird beendet
+        self.sende_cmd(0.0, 0.0)
+        self.logik.wenden.aktiv = False
+        goal_handle.abort()
+        return result
 
     def cancel_callback(self, goal_handle):
         return CancelResponse.ACCEPT
-
 
     def sende_cmd(self, v, omega):
         msg = Twist()
         msg.linear.x = v
         msg.angular.z = omega
         self.fahren_cmd.publish(msg)
-
 
 
 def main():
@@ -115,5 +194,5 @@ def main():
         rclpy.shutdown()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
