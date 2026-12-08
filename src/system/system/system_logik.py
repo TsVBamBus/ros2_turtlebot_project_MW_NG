@@ -15,7 +15,9 @@ class SystemLogik:
         self.rohr_vorne_erkannt = False
         self.robot_hinten_erkannt = False
         self.robot_vorne_erkannt = False
-    
+
+        self.id_ziel_rohr = id_rohr_vorne #Rohrende auf welches gefahren werden soll: abwechselnd vorne und hinten
+
 
     def marker_empfangen(self, id: int, erkannt: bool, abstand: float):
         if id == -1:
@@ -34,18 +36,23 @@ class SystemLogik:
 
         self.zustand = self.naechster_zustand()
 
-    def wenden_fertig(self):
-        return
+    def wenden_fertig(self, erfolgreich: bool, neue_marker_id: int):
+        if self.zustand != Zustand.WENDEN:
+            return
+        if self.id_ziel_rohr == self.id_rohr_vorne:
+            anderes_ende = self.id_rohr_hinten
+        else:
+            anderes_ende = self.id_rohr_vorne
+
+        if neue_marker_id == anderes_ende:
+            self.id_ziel_rohr = anderes_ende
+            self.zustand = Zustand.FAHREN
+        else:
+            self.zustand = Zustand.FEHLER
 
     def fahren_fertig(self):
         if self.zustand == Zustand.FAHREN:
-
-            
-            #eigentliche nächster Zustand wenden
-
-
-            #Vorläufige Abbruchbedingung für Testzwecke
-            self.zustand = Zustand.FEHLER
+            self.zustand = Zustand.WENDEN
 
 
     def naechster_zustand(self):

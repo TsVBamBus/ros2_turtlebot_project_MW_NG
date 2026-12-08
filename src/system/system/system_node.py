@@ -64,8 +64,8 @@ class SystemNode(Node):
 
 
     def fahren_cmd_callback(self, msg: Twist):
-        if self.logik.zustand == Zustand.FAHREN:
-            self.pub_cmd_vel.publish(msg)        #TODO: Logik für Folgen und Wenden
+        if self.logik.zustand in (Zustand.FAHREN, Zustand.WENDEN):
+            self.pub_cmd_vel.publish(msg)        #TODO: Logik für Folgen und 
 
     def wechsle_zu(self, zustand: Zustand):
         if self.aktives_ziel is not None:
@@ -87,7 +87,13 @@ class SystemNode(Node):
             future = self.client_fahren.send_goal_async(goal)
             future.add_done_callback(self.fahren_angenommen_callback) #goal_callback noch nicht implementiert --> Standart ACCEPT
 
-        #folgen und wenden
+        elif zustand == Zustand.WENDEN:
+            goal = Wenden.Goal()    # Standart-Goal mit 2*PI
+
+            future = self.client_wenden.send_goal_async(goal)
+            future.add_done_callback(self.wenden_angenommen_callback)
+        
+        #folgen 
 
 
     def fahren_angenommen_callback(self, future: Future):
@@ -117,8 +123,26 @@ class SystemNode(Node):
 
             #Potentielle Fehlerquelle
 
+
+    def wenden_angenommen_callback(self, future):
+        goal_handle = future.result()
+        if not goal_handle.accepted:
+            self.get_logger().error("Wenden wurde abgelehnt")
+            return
+
+        self.aktives_ziel = goal_handle
+        ergebnis_future = goal_handle.get_result_async()
+        ergebnis_future.add_done_callback(self.wenden_fertig_callback)
+
     def wenden_fertig_callback(self, ergebnis: Future):
-        return
+        antwort = ergebnis.result()
+        erfolgreich = antwort.status == GoalStatus.STATUS_SUCCEEDED and antwort.result.success
+
+        self.aktives_ziel = None
+        alter_zustand = self.logik.zustand
+        self.logik.wenden_fertig(erfolgreich, antwort.result.neue_marker_id)
+        if self.logik.zustand != alter_zustand:
+            self.wechsle_zu(self.logik.zustand)
 
 
 def main():
