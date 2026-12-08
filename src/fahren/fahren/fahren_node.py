@@ -74,9 +74,12 @@ class FahrenNode(Node):
             if not self.fahren_aktiv or msg.id != self.logik.marker_id:
                 return
             stempel = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
-            dt = 0.0 if self.letzter_stempel is None else stempel - self.letzter_stempel
+            if self.letzter_stempel is None:
+                dt = 0.0
+            else:
+                dt = stempel - self.letzter_stempel
             self.letzter_stempel = stempel
-            self.zeit_letzte_messung = self.get_clock().now().nanoseconds / 1e9
+            self.zeit_letzte_messung = self.get_clock().now().nanoseconds * 1e-9
             self.logik.marker_empfangen(msg.id, msg.erkannt, msg.abstand, msg.winkel)
             v, omega = self.logik.fahrbefehl(dt)
             self.letztes_v = v
@@ -88,7 +91,7 @@ class FahrenNode(Node):
         with self.lock:
             if not self.fahren_aktiv:
                 return
-            jetzt = self.get_clock().now().nanoseconds / 1e9
+            jetzt = self.get_clock().now().nanoseconds * 1e-9
             if self.zeit_letzte_messung is None or jetzt - self.zeit_letzte_messung > self.max_alter:
                 self.letztes_v = 0.0
                 self.sende_cmd(0.0, 0.0)
