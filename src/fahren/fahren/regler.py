@@ -1,9 +1,8 @@
 class Regler:
-    """P- oder PI-Regler, optional mit linearer Abschwaechung ueber einen Winkel."""
 
     def __init__(self, kp, ki=0.0, grenzwinkel=None):
-        self.kp = kp                    # Verstaerkung P-Anteil
-        self.ki = ki                    # Verstaerkung I-Anteil (0 = aus)
+        self.kp = kp                    
+        self.ki = ki                    # (0 = aus)
         self.grenzwinkel = grenzwinkel  # [rad] ab hier Ausgabe 0, None = aus
         self.integral = 0.0             # aufsummierter Fehler fuer den I-Anteil
         self.dt_max = 0.5               # [s] groesstes dt, damit das Integral nach Pausen nicht springt
@@ -22,16 +21,15 @@ class Regler:
         stellgroesse = self.kp * fehler + self.ki * integral_neu
 
         # 3. auf den erlaubten Bereich begrenzen
-        begrenzt = min(max(stellgroesse, minimum), maximum)
+        stellgroesse_begrenzt = min(max(stellgroesse, minimum), maximum)
 
         # Anti-Windup: Integralschritt nur uebernehmen, wenn nicht begrenzt wurde
-        if begrenzt == stellgroesse:
+        if stellgroesse_begrenzt == stellgroesse:
             self.integral = integral_neu
-        stellgroesse = begrenzt
 
         # 4. linear abschwaechen: Winkel 0 -> Faktor 1, Grenzwinkel -> Faktor 0
         if self.grenzwinkel is not None:
             faktor = 1.0 - abs(winkel) / self.grenzwinkel
-            stellgroesse *= max(faktor, 0.0)
+            stellgroesse_begrenzt *= max(faktor, 0.0)
 
-        return stellgroesse
+        return stellgroesse_begrenzt
