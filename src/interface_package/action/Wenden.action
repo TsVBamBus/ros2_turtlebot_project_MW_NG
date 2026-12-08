@@ -1,8 +1,9 @@
 # Goal
-float32 winkel 3.14159265   # [rad] --> Drehung um 180 Grad (eventuell ArUco Erkennung noch dazu)
+float32 winkel 6.2831853  # Geändert von 180° auf 360° für die Markersuche
 ---
 # Result
 bool success
+int32 neue_marker_id  # Neu: ID des gefundenen ArUco-Markers
 ---
 # Feedback
 float32 restwinkel
