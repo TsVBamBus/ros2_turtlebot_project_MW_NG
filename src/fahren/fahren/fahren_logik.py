@@ -48,8 +48,8 @@ class FahrenLogik:
         if erkannt:
             self.abstand_ist = abstand
             self.winkel_ist = winkel
-        if (self.abstand_ist - self.abstand_ziel) < self.toleranz_abstand:
-            self.ziel_erreicht = True
+            if (self.abstand_ist - self.abstand_ziel) < self.toleranz_abstand:
+                self.ziel_erreicht = True
         
 
     def starte_fahren(self, marker_id, abstand_ziel):
@@ -59,13 +59,13 @@ class FahrenLogik:
         self.ziel_erreicht = False  # sonst ist ein zweites Goal sofort fertig
         self.laengs.reset()         # altes Integral loeschen
 
-    def fahrbefehl(self, dt=0.0):
+    def fahrbefehl(self):
         if self.ziel_erreicht or not self.marker_erkannt:
             return (0.0, 0.0)
         
-        omega = self.quer.berechne(-self.winkel_ist, -self.omega_max, self.omega_max, dt=0.0) # Drehung: Sollwinkel 0, Fehler = Soll - Ist = -winkel
+        omega = self.quer.berechne(fehler=-self.winkel_ist, minimum=-self.omega_max, maximum=self.omega_max) # Drehung: Sollwinkel 0, Fehler = Soll - Ist = -winkel
 
-        v = self.laengs.berechne(self.abstand_ist - self.abstand_ziel, 0.0, self.v_soll, winkel=self.winkel_ist, dt=dt) # Geschwindigkeit: Fehler = Abstand - Zielabstand, abgeschwaecht ueber den Winkel
+        v = self.laengs.berechne(fehler=self.abstand_ist - self.abstand_ziel, maximum=self.v_soll, winkel=self.winkel_ist) # Geschwindigkeit: Fehler = Abstand - Zielabstand, abgeschwaecht ueber den Winkel
 
         return (v, omega)
 

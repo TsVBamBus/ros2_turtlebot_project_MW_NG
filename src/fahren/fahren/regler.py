@@ -10,7 +10,7 @@ class Regler:
     def reset(self):
         self.integral = 0.0
 
-    def berechne(self, fehler, minimum, maximum, winkel=0.0, dt=0.0):
+    def berechne(self, fehler, minimum=0.0, maximum, winkel=0.0, dt=0.0):
         # 1. I-Anteil (Euler rueckwaerts), nur wenn eingeschaltet und dt > 0
         dt = min(dt, self.dt_max)
         integral_neu = self.integral
