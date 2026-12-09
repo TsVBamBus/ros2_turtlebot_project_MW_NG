@@ -44,7 +44,7 @@ class SystemLogik:
         else:
             anderes_ende = self.id_rohr_vorne
 
-        if neue_marker_id == anderes_ende:
+        if erfolgreich and neue_marker_id == anderes_ende:
             self.id_ziel_rohr = anderes_ende
             self.zustand = Zustand.FAHREN
         else:
