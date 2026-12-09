@@ -27,7 +27,8 @@ class WendenLogik:
 
         self.gierwinkel = neuer_winkel
         self.letzter_gierwinkel = neuer_winkel
-
+        self.imu_bereit = True
+        
     def starte(self, winkel: float, alte_marker_id: int):
         if not self.imu_bereit:
             raise RuntimeError("Noch keine IMU-Daten empfangen")

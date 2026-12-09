@@ -1,4 +1,5 @@
 # Goal
+int32 marker_id -1
 float32 abstand_aruco
 ---
 # Result

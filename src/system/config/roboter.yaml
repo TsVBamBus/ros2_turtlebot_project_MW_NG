@@ -2,9 +2,6 @@
 
 fahren_node:
   ros__parameters:
-    # Marker
-    id_rohrende: 3 
-             # ArUco-ID am Rohrende, auf die gefahren wird (= id_rohr_vorne)
 
     # Zeiten [s]
     schleifen_periode: 0.05     # Pruefschleife in fahren_execute (20 Hz)

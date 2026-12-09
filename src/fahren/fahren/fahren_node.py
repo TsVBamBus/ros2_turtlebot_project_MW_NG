@@ -21,7 +21,6 @@ class FahrenNode(Node):
         self.logik = FahrenLogik()
 
         # Parameter (Standardwert steht hier, ueberschreibbar in system/config/roboter.yaml)
-        self.id_rohrende = self.declare_parameter('id_rohrende', 4).value
         self.time_hz = self.declare_parameter('schleifen_periode', 0.05).value  # [s] Schleifenperiode (20 Hz)
 
         # Werte an die Logik geben
@@ -97,9 +96,7 @@ class FahrenNode(Node):
         self.logik.setze_orientierung(q.x, q.y, q.z, q.w)
 
     def fahren_execute(self, goal_handle: ServerGoalHandle):
-        self.logik.starte_fahren(
-            self.id_rohrende, goal_handle.request.abstand_aruco
-        )  # id_rohrende nicht in der Self Klasse goal_handle.request.abstand_aruco
+        self.logik.starte_fahren(goal_handle.request.marker_id, goal_handle.request.abstand_aruco) 
         feedback = FahrenRohr.Feedback()
 
         while rclpy.ok():

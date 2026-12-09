@@ -82,6 +82,7 @@ class SystemNode(Node):
     def starte_action(self, zustand: Zustand):
         if zustand == Zustand.FAHREN:
             goal = FahrenRohr.Goal()
+            goal.marker_id = self.logik.id_ziel_rohr
             goal.abstand_aruco = self.abstand_rohrende_marker
 
             future = self.client_fahren.send_goal_async(goal)
