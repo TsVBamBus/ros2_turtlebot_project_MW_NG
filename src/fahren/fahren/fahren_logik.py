@@ -24,7 +24,7 @@ class FahrenLogik:
         self.omega_max = 1.0
         self.lin_winkel = math.pi / 4  # Winkel für die Linearabschwaechung des P-Reglers, größerer Wert = weniger Abschwaechung
 
-        self.laengs = Regler(kp=0.5, grenzwinkel=self.lin_winkel)  # Abstand -> v, mit Abbremsen
+        self.laengs = Regler(kp=0.2, grenzwinkel=self.lin_winkel)  # Abstand -> v, mit Abbremsen
         self.quer = Regler(kp=1.0)  # Winkel -> omega, ohne Abbremsen
 
         self.wenden = WendenLogik(k=1.0, omega_max=0.2, toleranz=0.05)
