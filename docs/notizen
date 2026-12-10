@@ -66,3 +66,7 @@ Frequenzen abstimmten, damit Aliasing verhindert werden kann
 Eine Reglerklasse anstatt von Quer und Längs mit drei Instanzen (zwei P-Regler und ein PI-Regler)
 In der Fahren Node lieber eventbasiert anstatt von Zeitgesteuert
 Abfangen ob alte Informationen vorhanden sind --> bei fahrbefehl ,, sonst in der Doku beschrieben (Docstring)
+
+Notizen:
+Variable in zeile 79 Verwenden
+abbruchbedingung mit try catch block und finally
