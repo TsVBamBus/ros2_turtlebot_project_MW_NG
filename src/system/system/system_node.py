@@ -19,10 +19,10 @@ class SystemNode(Node):
         super().__init__('system_node')
 
         # Parameter (Standardwert steht hier, ueberschreibbar in system/config/roboter.yaml)
-        self.id_rohr_hinten = self.declare_parameter('id_rohr_hinten', 3).value
-        self.id_rohr_vorne = self.declare_parameter('id_rohr_vorne', 4).value
-        self.id_robot_hinten = self.declare_parameter('id_robot_hinten', 1).value
-        self.id_robot_vorne = self.declare_parameter('id_robot_vorne', 2).value
+        self.id_rohr_hinten = self.declare_parameter('id_rohr_hinten', 2).value
+        self.id_rohr_vorne = self.declare_parameter('id_rohr_vorne', 3).value
+        self.id_robot_hinten = self.declare_parameter('id_robot_hinten', 0).value
+        self.id_robot_vorne = self.declare_parameter('id_robot_vorne', 1).value
 
         self.abstand_rohrende_marker = self.declare_parameter('abstand_rohrende_marker', 0.3).value  # [m] 30cm Abstand zum Marker bevor fahren beendet wird
 
