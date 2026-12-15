@@ -3,6 +3,7 @@
 fahren_node:
   ros__parameters:
 
+    max_alter: 0.5                # wie alt darf die letzte Aruco Messung sein in Sekungen
     # Zeiten [s]
     schleifen_periode: 0.05     # Pruefschleife in fahren_execute
     # Fahren im Rohr

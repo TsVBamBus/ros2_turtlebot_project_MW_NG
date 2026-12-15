@@ -29,6 +29,9 @@ class FahrenNode(Node):
         self.logik.laengs.kp = self.declare_parameter('kp_laengs', 0.5).value
         self.logik.laengs.grenzwinkel = self.declare_parameter('grenzwinkel', 0.785398).value
         self.logik.quer.kp = self.declare_parameter('kp_quer', 1.0).value
+        self.max_alter = self.declare_parameter('max_alter', 0.5).value  # wie alt darf die letzte Aruco Messung sein
+        self.zeit_letztes_bild = 0.0 #erstmal auf null setzten
+
 
         gruppe = ReentrantCallbackGroup()  # -->für parallel Callbacks
 
@@ -89,6 +92,7 @@ class FahrenNode(Node):
         self.logik.setze_abstand(msg.data)
 
     def aruco_callback(self, msg: ArucoMarker):
+        self.zeit_letztes_bild = time.time() #Zeitstempel der letzten Aruco Messung speichern
         self.logik.marker_empfangen(msg.id, msg.erkannt, msg.abstand, msg.winkel)
 
     def imu_callback(self, msg: Imu):
@@ -104,7 +108,13 @@ class FahrenNode(Node):
                 self.sende_cmd(0.0, 0.0)
                 goal_handle.canceled()
                 return FahrenRohr.Result(success=False)
-
+            
+            if self.kamera_veraltet():#robo stoppen und abort wenn keine bilder mehr kommen
+                self.get_logger().error('Keine Kamerabilder mehr, Fahren abgebrochen')
+                self.sende_cmd(0.0, 0.0)
+                goal_handle.abort()
+                return FahrenRohr.Result(success=False)
+            
             if self.logik.fahren_fertig():
                 break
 
@@ -139,6 +149,13 @@ class FahrenNode(Node):
                 goal_handle.canceled()
                 return result
 
+            if self.kamera_veraltet():#robo stoppen und abort wenn keine bilder mehr kommen
+                self.get_logger().error('Keine Kamerabilder mehr, Wenden abgebrochen')
+                self.sende_cmd(0.0, 0.0)
+                self.logik.wenden.aktiv = False
+                goal_handle.abort()
+                return result
+            
             # Prüfen, ob ein neuer Marker gefunden und ausgerichtet wurde
             if self.logik.wenden_fertig():
                 self.sende_cmd(0.0, 0.0)
@@ -182,6 +199,9 @@ class FahrenNode(Node):
         msg.linear.x = v
         msg.angular.z = omega
         self.fahren_cmd.publish(msg)
+
+    def kamera_veraltet(self):
+        return time.time() - self.zeit_letztes_bild > self.max_alter
 
 
 def main():
