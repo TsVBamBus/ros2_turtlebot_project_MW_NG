@@ -11,23 +11,21 @@ class Regler:
         self.integral = 0.0
 
     def berechne(self, fehler, maximum, minimum=0.0, winkel=0.0, dt=0.0):
-        # 1. I-Anteil (Euler rueckwaerts), nur wenn eingeschaltet und dt > 0
+        #mit dt wird es ein PI regler, ohne dt nur ein P-Regler
         dt = min(dt, self.dt_max)
         integral_neu = self.integral
         if self.ki != 0.0 and dt > 0.0:
             integral_neu += fehler * dt
 
-        # 2. P- (und I-)Regler
         stellgroesse = self.kp * fehler + self.ki * integral_neu
 
-        # 3. auf den erlaubten Bereich begrenzen
         stellgroesse_begrenzt = min(max(stellgroesse, minimum), maximum)
 
-        # Anti-Windup: Integralschritt nur uebernehmen, wenn nicht begrenzt wurde
+        # Anti-Windup, Integral nur übernehmen, wenn nicht begrenzt wurde
         if stellgroesse_begrenzt == stellgroesse:
             self.integral = integral_neu
 
-        # 4. linear abschwaechen: Winkel 0 -> Faktor 1, Grenzwinkel -> Faktor 0
+        # 4. linear abschwächen, wenn der Winkel zu groß ist(Thema lenken trotz maxGeschwindigkeit)
         if self.grenzwinkel is not None:
             faktor = 1.0 - abs(winkel) / self.grenzwinkel
             stellgroesse_begrenzt *= max(faktor, 0.0)

@@ -32,6 +32,8 @@ schauen ob man eine fehlermeldung ausgeben lassen will bei der Kalibrierung
 kein float array sondern eigene message
 delay überprüfen
 
+
+
 ToDos:
 Fehlermeldung bei der kalibierung einbauen
 message nicht nur als float sondern eigene message struktur
@@ -70,3 +72,12 @@ Abfangen ob alte Informationen vorhanden sind --> bei fahrbefehl ,, sonst in der
 Notizen:
 Variable in zeile 79 Verwenden
 abbruchbedingung mit try catch block und finally
+
+Notizen 17.12:
+Aliasing passiert wenn 1/bandbreite *2 muss man mindestens sampeln
+Keine klare laufzeit und varianz bei eventbasiert 
+klare taktzeit eigentlich besser
+keine künstliche latenz
+sein vorschlag:
+verarbeitung getaktet 
+messignal frequenzbasiert
