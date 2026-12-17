@@ -109,11 +109,11 @@ class FahrenNode(Node):
                 goal_handle.canceled()
                 return FahrenRohr.Result(success=False)
             
-            if self.kamera_veraltet():#robo stoppen und abort wenn keine bilder mehr kommen
-                self.get_logger().error('Keine Kamerabilder mehr, Fahren abgebrochen')
-                self.sende_cmd(0.0, 0.0)
-                goal_handle.abort()
-                return FahrenRohr.Result(success=False)
+            #if self.kamera_veraltet():#robo stoppen und abort wenn keine bilder mehr kommen
+             #   self.get_logger().error('Keine Kamerabilder mehr, Fahren abgebrochen')
+              #  self.sende_cmd(0.0, 0.0)
+               # goal_handle.abort()
+                #return FahrenRohr.Result(success=False)
             
             if self.logik.fahren_fertig():
                 break
@@ -149,12 +149,12 @@ class FahrenNode(Node):
                 goal_handle.canceled()
                 return result
 
-            if self.kamera_veraltet():#robo stoppen und abort wenn keine bilder mehr kommen
-                self.get_logger().error('Keine Kamerabilder mehr, Wenden abgebrochen')
-                self.sende_cmd(0.0, 0.0)
-                self.logik.wenden.aktiv = False
-                goal_handle.abort()
-                return result
+            #if self.kamera_veraltet():#robo stoppen und abort wenn keine bilder mehr kommen
+             #   self.get_logger().error('Keine Kamerabilder mehr, Wenden abgebrochen')
+              #  self.sende_cmd(0.0, 0.0)
+               # self.logik.wenden.aktiv = False
+                #goal_handle.abort()
+                #return result
             
             # Prüfen, ob ein neuer Marker gefunden und ausgerichtet wurde
             if self.logik.wenden_fertig():

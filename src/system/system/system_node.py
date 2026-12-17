@@ -1,3 +1,5 @@
+from time import time
+
 from geometry_msgs.msg import Twist
 from interface_package.msg import ArucoMarker
 from interface_package.action import FahrenRohr, Folgen, Wenden
@@ -5,6 +7,7 @@ import rclpy
 from rclpy.action import ActionClient
 from rclpy.node import Node
 from rclpy.task import Future
+from rclpy.signals import SignalHandlerOptions
 from std_msgs.msg import Float32
 from action_msgs.msg import GoalStatus
 
@@ -147,15 +150,18 @@ class SystemNode(Node):
 
 
 def main():
-    rclpy.init()
+    rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
     node = SystemNode()
     try:
         rclpy.spin(node)
     except KeyboardInterrupt:
         pass
     finally:
-        node.destroy_node()
-        rclpy.shutdown()
+        node.pub_cmd_vel.publish(Twist())   # 1. Stopp senden
+        time.sleep(0.2)                     # 2. kurz warten
+        node.destroy_node()                 # 3. Node abbauen
+        if rclpy.ok():
+            rclpy.shutdown()
 
 
 if __name__ == '__main__':

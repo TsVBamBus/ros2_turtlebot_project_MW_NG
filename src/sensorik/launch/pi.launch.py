@@ -5,12 +5,12 @@ from launch_ros.actions import Node
 
 def generate_launch_description():
     return LaunchDescription([
-        # Motoren/Bringup: startet das vorhandene Skript auf dem Pi
+        # motoren starten(gleicher befehl nur mit /home/ubuntu statt ~)
         ExecuteProcess(
             cmd=['bash', '/home/ubuntu/start_turtlebot.sh'],
             output='screen',
         ),
-        # Kamera + ArUco: laeuft im Home-Ordner, dort liegt kamera_kalibrierung.npz
+        # camera node starten im home weil da auch die .npz datei liegt
         Node(
             package='sensorik',
             executable='camera_node',
