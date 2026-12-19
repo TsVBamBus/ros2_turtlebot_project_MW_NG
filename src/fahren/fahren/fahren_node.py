@@ -129,7 +129,24 @@ class FahrenNode(Node):
         return FahrenRohr.Result(success=True)
 
     def folgen_execute(self, goal_handle: ServerGoalHandle):
-        return
+        self.logik.starte_folgen(goal_handle.request.marker_id)
+        feedback = Folgen.Feedback()
+
+        while rclpy.ok():
+            if goal_handle.is_cancel_requested:
+                self.sende_cmd(0.0, 0.0)
+                goal_handle.canceled()
+                return Folgen.Result(success=True)  #Folgen Action kann nur abgebrochen werden
+
+            v, omega = self.logik.folgebefehl(self.time_hz)
+            self.sende_cmd(v, omega)
+            feedback.abstand_ist = self.logik.abstand_robot
+            goal_handle.publish_feedback(feedback)
+            time.sleep(self.time_hz)
+
+        self.sende_cmd(0.0, 0.0)
+        goal_handle.abort()
+        return Folgen.Result(success=False)
 
     def wenden_execute(self, goal_handle: ServerGoalHandle):
         # Wende mit dem gewünschten Suchwinkel starten

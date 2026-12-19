@@ -34,7 +34,7 @@ class SystemLogik:
         elif id == self.id_robot_vorne:
             self.robot_vorne_erkannt = erkannt #Reihenfolge nach wichtigkeit der Marker sortieren?
 
-        self.zustand = self.naechster_zustand()
+        self.zustand = self.naechster_zustand(id, erkannt)
 
     def wenden_fertig(self, erfolgreich: bool, neue_marker_id: int):
         if self.zustand != Zustand.WENDEN:
@@ -55,10 +55,14 @@ class SystemLogik:
             self.zustand = Zustand.WENDEN
 
 
-    def naechster_zustand(self):
+    def naechster_zustand(self, id, erkannt):
         if self.zustand == Zustand.INIT:
             return Zustand.FAHREN
 
-        #TODO: Zustandsänderungen für die anderen Zustände implementieren
+        if self.zustand == Zustand.FAHREN and id == self.id_robot_hinten and erkannt:
+            return Zustand.FOLGEN
+
+        if self.zustand = Zustand.FOLGEN and id = self.id_robot_hinten and erkannt == False:
+            return Zustand.FAHREN
         
         return self.zustand

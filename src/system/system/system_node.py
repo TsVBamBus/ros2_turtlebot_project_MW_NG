@@ -1,4 +1,4 @@
-from time import time
+import time
 
 from geometry_msgs.msg import Twist
 from interface_package.msg import ArucoMarker
@@ -67,8 +67,8 @@ class SystemNode(Node):
 
 
     def fahren_cmd_callback(self, msg: Twist):
-        if self.logik.zustand in (Zustand.FAHREN, Zustand.WENDEN):
-            self.pub_cmd_vel.publish(msg)        #TODO: Logik für Folgen und 
+        if self.logik.zustand in (Zustand.FAHREN, Zustand.WENDEN, Zustand.FOLGEN):
+            self.pub_cmd_vel.publish(msg)  
 
     def wechsle_zu(self, zustand: Zustand):
         if self.aktives_ziel is not None:
@@ -97,8 +97,12 @@ class SystemNode(Node):
             future = self.client_wenden.send_goal_async(goal)
             future.add_done_callback(self.wenden_angenommen_callback)
         
-        #folgen 
+        elif zustand == Zustand.FOLGEN:
+            goal = Folgen.Goal()
+            goal.marker_id = self.logik.id_robot_hinten
 
+            future = self.client_folgen.send_goal_async(goal) 
+            future.add_done_callback(self.folgen_angenommen_callback)
 
     def fahren_angenommen_callback(self, future: Future):
         goal_handle = future.result()
@@ -147,6 +151,13 @@ class SystemNode(Node):
         self.logik.wenden_fertig(erfolgreich, antwort.result.neue_marker_id)
         if self.logik.zustand != alter_zustand:
             self.wechsle_zu(self.logik.zustand)
+
+    def folgen_angenommen_callback(self, future):
+        goal_handle = future.result()
+        if not goal_handle.accepted:
+            self.get_logger().error("Folgen wurde abgelehnt")
+            return
+        self.aktives_ziel = goal_handle
 
 
 def main():

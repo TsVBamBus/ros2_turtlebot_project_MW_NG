@@ -1,4 +1,5 @@
 # Goal: leer - läuft bis der system_node abbricht
+int32 marker_id -1
 ---
 # Result
 bool success

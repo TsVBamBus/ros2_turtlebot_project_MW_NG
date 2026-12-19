@@ -19,7 +19,7 @@ class FahrenLogik:
 
         self.ziel_erreicht = False
 
-        # TODO: WendenLogik und PI-Regeler für Folgen + Startwerte, am Roboter einstellen
+        
         self.winkel_ist = 0.0  # [rad], positiv = Marker rechts
         self.omega_max = 1.0
         self.lin_winkel = math.pi / 4  # Winkel für die Linearabschwaechung des P-Reglers, größerer Wert = weniger Abschwaechung
@@ -28,6 +28,13 @@ class FahrenLogik:
         self.quer = Regler(kp=1.0)  # Winkel -> omega, ohne Abbremsen
 
         self.wenden = WendenLogik(k=1.0, omega_max=0.2, toleranz=0.05)
+
+        self.robot_id = -1
+        self.robot_erkannt = False
+        self.abstand_robot = 0.0
+        self.winkel_robot = 0.0
+        self.folgen = Regler(kp=0.5, ki=0.1, grenzwinkel=self.lin_winkel)
+
 
     def setze_geschwindigkeit(self, v):
         self.v_soll = v
@@ -40,8 +47,16 @@ class FahrenLogik:
 
     def marker_empfangen(self, id, erkannt, abstand, winkel):
         self.wenden.marker_empfangen(id, erkannt, winkel)
+        # Bedingung Marker nicht erkannt
         if id == -1:
             self.marker_erkannt = False  # eingebaut damit marker_erkannt auf False gesetzt wird, wenn kein Marker erkannt wird
+            return
+
+        # Abfrage für Robot id
+        if id == robot_id:
+            self.robot_erkannt = erkannt
+            self.abstand_robot = abstand
+            self.winkel_robot = winkel
             return
 
         if id != self.marker_id:
@@ -75,10 +90,16 @@ class FahrenLogik:
         return self.ziel_erreicht
 
     def starte_folgen(self, marker_id: int):
-        return
+        self.robot_id = marker_id
+        self.robot_erkannt = False
+        self.folgen.reset()
 
-    def folgebefehl(self):
-        return
+    def folgebefehl(self, dt):
+        if not self.robot_erkannt:
+            return(0.0, 0.0)
+        omega = self.quer.berechne(fehler=self.winkel_robot, minimum=-self.omega_max, maximum=self.omega_max)
+        v = self.folgen.berechne(fehler=self.abstand_robot - self.d_soll, maximum=v_soll, winkel= self.winkel_robot, dt=dt)
+        return(v, omega)
 
     def starte_wenden(self, winkel: float):
         self.wenden.starte(winkel, self.marker_id)
