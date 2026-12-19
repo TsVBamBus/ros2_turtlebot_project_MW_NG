@@ -15,6 +15,8 @@ class CameraNode(Node):#ROS2-Node, der die ArUco-Erkennung aufruft und die Ergeb
         self.af = 0.1 #Auswertungswartezeit in Sekunden (10 Hz)
         self.logik = ArucoErkennung()
 
+        self.letzte_ids = set() #um sich gegebenfalls letzten Marker zu merken
+
         # Publisher auf /aruco/marker, Warteschlange 10 Nachrichten.
         self.pub_marker = self.create_publisher(
             ArucoMarker, '/aruco/marker', self.qos)
@@ -32,6 +34,11 @@ class CameraNode(Node):#ROS2-Node, der die ArUco-Erkennung aufruft und die Ergeb
         if ergebnisse is None:
             self.get_logger().warn('Kein Bild bekommen')
             return
+
+        ids = {m['id'] for m in ergebnisse}
+        for verlorene_id in self.letzte_ids - ids:
+            self.sende(stempel, False, verlorene_id, 0.0, 0.0)
+        self.letzte_ids = ids
 
         # Keine Marker erkannt: Nachricht mit erkannt=False senden.
         if len(ergebnisse) == 0:
