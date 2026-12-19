@@ -53,7 +53,7 @@ class FahrenLogik:
             return
 
         # Abfrage für Robot id
-        if id == robot_id:
+        if id == self.robot_id:
             self.robot_erkannt = erkannt
             self.abstand_robot = abstand
             self.winkel_robot = winkel
@@ -97,8 +97,8 @@ class FahrenLogik:
     def folgebefehl(self, dt):
         if not self.robot_erkannt:
             return(0.0, 0.0)
-        omega = self.quer.berechne(fehler=self.winkel_robot, minimum=-self.omega_max, maximum=self.omega_max)
-        v = self.folgen.berechne(fehler=self.abstand_robot - self.d_soll, maximum=v_soll, winkel= self.winkel_robot, dt=dt)
+        omega = self.quer.berechne(fehler=-self.winkel_robot, minimum=-self.omega_max, maximum=self.omega_max)
+        v = self.folgen.berechne(fehler=self.abstand_robot - self.d_soll, maximum=self.v_soll, winkel= self.winkel_robot, dt=dt)
         return(v, omega)
 
     def starte_wenden(self, winkel: float):

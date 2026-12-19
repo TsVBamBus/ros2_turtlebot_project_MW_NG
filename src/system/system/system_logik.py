@@ -62,7 +62,7 @@ class SystemLogik:
         if self.zustand == Zustand.FAHREN and id == self.id_robot_hinten and erkannt:
             return Zustand.FOLGEN
 
-        if self.zustand = Zustand.FOLGEN and id = self.id_robot_hinten and erkannt == False:
+        if self.zustand == Zustand.FOLGEN and id == self.id_robot_hinten and erkannt == False:
             return Zustand.FAHREN
         
         return self.zustand
