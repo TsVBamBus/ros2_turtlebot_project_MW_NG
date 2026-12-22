@@ -88,7 +88,7 @@ class SystemNode(Node):
             self.starte_action(zustand) 
 
         if zustand == Zustand.FEHLER:
-            self.get_logger().error(f"Fehler: {self.logik.fehler_grund}" " Reset: ros2 topic pub --once -w 1 /reset std_msgs/msg/Empty"))
+            self.get_logger().error(f"Fehler: {self.logik.fehler_grund}" " Reset: ros2 topic pub --once -w 1 /reset std_msgs/msg/Empty")
 
 
     def starte_action(self, zustand: Zustand):

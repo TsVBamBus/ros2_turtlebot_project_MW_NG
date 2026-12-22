@@ -68,7 +68,7 @@ class SystemLogik:
             if erkannt and id in (self.id_rohr_vorne, self.id_rohr_hinten):
                 self.id_ziel_rohr = id #wenn wir eine rohr id übergeben setze diese als Ziel für Fahren
                 return Zustand.FAHREN
-            elif erkannt and id self.id_robot_hinten:
+            elif erkannt and id == self.id_robot_hinten:
                 return Zustand.FOLGEN
             return Zustand.INIT #wenn nicht bleib i
 
