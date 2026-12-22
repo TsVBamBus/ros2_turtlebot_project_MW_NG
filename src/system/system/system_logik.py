@@ -39,8 +39,14 @@ class SystemLogik:
         self.zustand = self.naechster_zustand(id, erkannt)
 
     def wenden_fertig(self, erfolgreich: bool, neue_marker_id: int):
+        if self.zustand == Zustand.INIT:
+            self.zustand = Zustand.FEHLER
+            self.fehler_grund ="INIT kein Marker gefunden"
+            return
+
         if self.zustand != Zustand.WENDEN:
             return
+            
         if self.id_ziel_rohr == self.id_rohr_vorne:
             anderes_ende = self.id_rohr_hinten
         else:
@@ -88,6 +94,6 @@ class SystemLogik:
         if self.zustand != Zustand.FEHLER:#überprüfen dass man wirklich im fehlerzustand ist
             return False
         
-        self.zustand = ZUSTAND.INIT
+        self.zustand = Zustand.INIT
         self.fehler_grund = "" #grund reseten und in init zustand gehen
-        return true
+        return True

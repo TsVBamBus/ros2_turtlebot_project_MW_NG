@@ -48,7 +48,7 @@ class SystemNode(Node):
         self.sub_reset = self.create_subscription(Empty, "reset", self.reset_callback, 10)
 
         self.get_logger().info('system_node gestartet')
-
+        self.wechsle_zu(Zustand.INIT)
 
     def geschwindigkeit_callback(self, msg: Float32):
         v = self.sollwerte.neue_geschwindigkeit(msg.data)
@@ -68,7 +68,7 @@ class SystemNode(Node):
 
 
     def fahren_cmd_callback(self, msg: Twist):
-        if self.logik.zustand in (Zustand.FAHREN, Zustand.WENDEN, Zustand.FOLGEN):
+        if self.logik.zustand in (Zustand.FAHREN, Zustand.WENDEN, Zustand.FOLGEN, Zustand.INTI):
             self.pub_cmd_vel.publish(msg)  
 
     def reset_callback(self, msg: Empty):
@@ -84,7 +84,7 @@ class SystemNode(Node):
             self.aktives_ziel = None
         self.pub_cmd_vel.publish(Twist()) #beim wechseln zwischen Zuständen kurz anhalten
 
-        if zustand == Zustand.FAHREN or zustand == Zustand.FOLGEN or zustand == Zustand.WENDEN:
+        if zustand in (Zustand.FAHREN, Zustand.WENDEN, Zustand.FOLGEN, Zustand.INIT):
             self.starte_action(zustand) 
 
         if zustand == Zustand.FEHLER:
@@ -100,7 +100,7 @@ class SystemNode(Node):
             future = self.client_fahren.send_goal_async(goal)
             future.add_done_callback(self.fahren_angenommen_callback) #goal_callback noch nicht implementiert --> Standart ACCEPT
 
-        elif zustand == Zustand.WENDEN:
+        elif zustand in (Zustand.WENDEN, Zustand.INIT):
             goal = Wenden.Goal()    # Standart-Goal mit 2*PI
 
             future = self.client_wenden.send_goal_async(goal)
@@ -153,6 +153,9 @@ class SystemNode(Node):
 
     def wenden_fertig_callback(self, ergebnis: Future):
         antwort = ergebnis.result()
+        if antwort.status == GoalStatus.STATUS_CANCELD:
+            return
+
         erfolgreich = antwort.status == GoalStatus.STATUS_SUCCEEDED and antwort.result.success
 
         self.aktives_ziel = None
