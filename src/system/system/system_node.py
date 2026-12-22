@@ -79,7 +79,8 @@ class SystemNode(Node):
         if zustand == Zustand.FAHREN or zustand == Zustand.FOLGEN or zustand == Zustand.WENDEN:
             self.starte_action(zustand) 
 
-        #INTI und FEHLER Behandlung
+        if zustand == Zustand.FEHLER:
+            self.get_logger().error(f"Fehler: {self.logik.fehler_grund}")
 
 
     def starte_action(self, zustand: Zustand):

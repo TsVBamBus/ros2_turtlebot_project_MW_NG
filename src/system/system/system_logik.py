@@ -6,6 +6,8 @@ class SystemLogik:
 
         self.zustand = Zustand.INIT
 
+        self.fehler_grund = ""
+
         self.id_rohr_hinten = id_rohr_hinten
         self.id_rohr_vorne = id_rohr_vorne
         self.id_robot_hinten = id_robot_hinten
@@ -54,6 +56,7 @@ class SystemLogik:
 
         else:
             self.zustand = Zustand.FEHLER
+            self.fehler_grund = "Wenden fehlgeschlagen"
 
     def fahren_fertig(self):
         if self.zustand == Zustand.FAHREN:
@@ -63,6 +66,10 @@ class SystemLogik:
     def naechster_zustand(self, id, erkannt):
         if self.zustand == Zustand.INIT:
             return Zustand.FAHREN
+
+        if self.zustand in (Zustand.FAHREN, Zustand.FOLGEN) and id == self.id_robot_vorne and erkannt:
+            self.fehler_grund = "Robot vorne erkannt"
+            return Zustand.FEHLER
 
         if self.zustand == Zustand.FAHREN and id == self.id_robot_hinten and erkannt:
             return Zustand.FOLGEN

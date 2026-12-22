@@ -6,5 +6,4 @@ class Zustand(Enum):
     FAHREN = 1
     FOLGEN = 2
     WENDEN = 3
-    GEGENVERKEHR = 4
-    FEHLER = 5
+    FEHLER = 4
