@@ -35,10 +35,16 @@ class CameraNode(Node):#ROS2-Node, der die ArUco-Erkennung aufruft und die Ergeb
             self.get_logger().warn('Kein Bild bekommen')
             return
 
-        ids = {m['id'] for m in ergebnisse}
-        for verlorene_id in self.letzte_ids - ids:
-            self.sende(stempel, False, verlorene_id, 0.0, 0.0)
-        self.letzte_ids = ids
+        aktuelle_ids = set()
+        for marker in ergebnisse:
+            aktuelle_ids.add(marker["id"])
+        
+        verlorene_ids = self.letzte_ids - aktuelle_ids
+
+        for marker_id in verlorene_ids:
+            self.sende(stempel, False, marker_id, 0.0, 0.0)
+
+        self.letzte_ids = aktuelle_ids
 
         # Keine Marker erkannt: Nachricht mit erkannt=False senden.
         if len(ergebnisse) == 0:

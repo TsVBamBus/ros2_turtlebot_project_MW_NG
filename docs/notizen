@@ -81,3 +81,9 @@ keine künstliche latenz
 sein vorschlag:
 verarbeitung getaktet 
 messignal frequenzbasiert
+
+TODO:
+    launch datei nicht in sekunden
+    README
+    CameraNode verlorene ID besserer Code
+    evntl. throatle einfügen
