@@ -68,7 +68,7 @@ class SystemNode(Node):
 
 
     def fahren_cmd_callback(self, msg: Twist):
-        if self.logik.zustand in (Zustand.FAHREN, Zustand.WENDEN, Zustand.FOLGEN, Zustand.INTI):
+        if self.logik.zustand in (Zustand.FAHREN, Zustand.WENDEN, Zustand.FOLGEN, Zustand.INIT):
             self.pub_cmd_vel.publish(msg)  
 
     def reset_callback(self, msg: Empty):
@@ -139,7 +139,7 @@ class SystemNode(Node):
             self.wechsle_zu(self.logik.zustand)
 
             #Potentielle Fehlerquelle
-
+ 
 
     def wenden_angenommen_callback(self, future):
         goal_handle = future.result()
@@ -153,7 +153,7 @@ class SystemNode(Node):
 
     def wenden_fertig_callback(self, ergebnis: Future):
         antwort = ergebnis.result()
-        if antwort.status == GoalStatus.STATUS_CANCELD:
+        if antwort.status == GoalStatus.STATUS_CANCELED:
             return
 
         erfolgreich = antwort.status == GoalStatus.STATUS_SUCCEEDED and antwort.result.success
