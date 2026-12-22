@@ -21,5 +21,5 @@ system_node:
     id_rohr_hinten: 2
     id_rohr_vorne: 3
     id_robot_hinten: 69
-    id_robot_vorne: 1
+    id_robot_vorne: 13
     abstand_rohrende_marker: 0.3   # [m] hier endet Fahren

@@ -48,7 +48,7 @@ class SystemLogik:
             self.id_ziel_rohr = anderes_ende
             self.zustand = Zustand.FAHREN
         
-        if erfolgreich and robot_hinten_erkannt:
+        if erfolgreich and self.robot_hinten_erkannt:
             self.id_ziel_rohr = anderes_ende
             self.zustand = Zustand.FOLGEN
 
