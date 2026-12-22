@@ -65,16 +65,29 @@ class SystemLogik:
 
     def naechster_zustand(self, id, erkannt):
         if self.zustand == Zustand.INIT:
-            return Zustand.FAHREN
+            if erkannt and id in (self.id_rohr_vorne, self.id_rohr_hinten):
+                self.id_ziel_rohr = id #wenn wir eine rohr id übergeben setze diese als Ziel für Fahren
+                return Zustand.FAHREN
+            elif erkannt and id self.id_robot_hinten:
+                return Zustand.FOLGEN
+            return Zustand.INIT #wenn nicht bleib i
 
         if self.zustand in (Zustand.FAHREN, Zustand.FOLGEN) and id == self.id_robot_vorne and erkannt:
             self.fehler_grund = "Robot vorne erkannt"
             return Zustand.FEHLER
 
-        if self.zustand == Zustand.FAHREN and id == self.id_robot_hinten and erkannt:
+        elif self.zustand == Zustand.FAHREN and id == self.id_robot_hinten and erkannt:
             return Zustand.FOLGEN
 
-        if self.zustand == Zustand.FOLGEN and id == self.id_robot_hinten and erkannt == False:
+        elif self.zustand == Zustand.FOLGEN and id == self.id_robot_hinten and erkannt == False:
             return Zustand.FAHREN
         
         return self.zustand
+    
+    def zuruecksetzen(self):
+        if self.zustand != Zustand.FEHLER:#überprüfen dass man wirklich im fehlerzustand ist
+            return False
+        
+        self.zustand = ZUSTAND.INIT
+        self.fehler_grund = "" #grund reseten und in init zustand gehen
+        return true

@@ -8,7 +8,7 @@ from rclpy.action import ActionClient
 from rclpy.node import Node
 from rclpy.task import Future
 from rclpy.signals import SignalHandlerOptions
-from std_msgs.msg import Float32
+from std_msgs.msg import Float32, Empty
 from action_msgs.msg import GoalStatus
 
 from system.sollwerte import Sollwerte
@@ -45,6 +45,7 @@ class SystemNode(Node):
         self.sub_abstand = self.create_subscription(Float32, "abstand", self.abstand_callback, 10)
         self.sub_aruco = self.create_subscription(ArucoMarker, "/aruco/marker", self.aruco_callback, 10) 
         self.sub_fahren_cmd = self.create_subscription(Twist, "fahren_cmd", self.fahren_cmd_callback, 10)
+        self.sub_reset = self.create_subscription(Empty, "reset", self.reset_callback, 10)
 
         self.get_logger().info('system_node gestartet')
 
@@ -70,6 +71,13 @@ class SystemNode(Node):
         if self.logik.zustand in (Zustand.FAHREN, Zustand.WENDEN, Zustand.FOLGEN):
             self.pub_cmd_vel.publish(msg)  
 
+    def reset_callback(self, msg: Empty):
+        if not self.logik.zuruecksetzen():
+            self.get_logger().error(f"Reset nicht erfolgreich. Zustand: {self.logik.zustand.name}")
+            return
+        self.get_logger().warn(f"Reset wird durchgeführt, Zustand auf INIT gesetzt")
+        self.wechsle_zu(Zustand.INIT)
+
     def wechsle_zu(self, zustand: Zustand):
         if self.aktives_ziel is not None:
             self.aktives_ziel.cancel_goal_async()
@@ -80,7 +88,7 @@ class SystemNode(Node):
             self.starte_action(zustand) 
 
         if zustand == Zustand.FEHLER:
-            self.get_logger().error(f"Fehler: {self.logik.fehler_grund}")
+            self.get_logger().error(f"Fehler: {self.logik.fehler_grund}" " Reset: ros2 topic pub --once -w 1 /reset std_msgs/msg/Empty"))
 
 
     def starte_action(self, zustand: Zustand):
