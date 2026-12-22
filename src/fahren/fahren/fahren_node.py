@@ -103,6 +103,8 @@ class FahrenNode(Node):
         self.logik.starte_fahren(goal_handle.request.marker_id, goal_handle.request.abstand_aruco) 
         feedback = FahrenRohr.Feedback()
 
+        self.get_logger().info("fahren_action gestartet")
+
         while rclpy.ok():
             if goal_handle.is_cancel_requested:
                 self.sende_cmd(0.0, 0.0)
@@ -126,16 +128,22 @@ class FahrenNode(Node):
 
         self.sende_cmd(0.0, 0.0)
         goal_handle.succeed()
+        self.get_logger().info("fahren_action erfolgreich beendet")
         return FahrenRohr.Result(success=True)
 
     def folgen_execute(self, goal_handle: ServerGoalHandle):
         self.logik.starte_folgen(goal_handle.request.marker_id)
         feedback = Folgen.Feedback()
 
+        self.get_logger().info("folgen_action gestartet")
+
         while rclpy.ok():
             if goal_handle.is_cancel_requested:
                 self.sende_cmd(0.0, 0.0)
                 goal_handle.canceled()
+
+                self.get_logger().info("folgen_action erfolgreich")
+
                 return Folgen.Result(success=True)  #Folgen Action kann nur abgebrochen werden
 
             v, omega = self.logik.folgebefehl(self.time_hz)
@@ -146,6 +154,9 @@ class FahrenNode(Node):
 
         self.sende_cmd(0.0, 0.0)
         goal_handle.abort()
+
+        self.get_logger().info("folgen_action gestoppt")
+
         return Folgen.Result(success=False)
 
     def wenden_execute(self, goal_handle: ServerGoalHandle):
@@ -156,6 +167,8 @@ class FahrenNode(Node):
         result = Wenden.Result()
         result.success = False
         result.neue_marker_id = -1
+
+        self.get_logger().info("wenden_action gestartet")
 
         while rclpy.ok():
 
@@ -206,6 +219,9 @@ class FahrenNode(Node):
         self.sende_cmd(0.0, 0.0)
         self.logik.wenden.aktiv = False
         goal_handle.abort()
+
+        self.get_logger().info("folgen_action beendet")
+
         return result
 
     def cancel_callback(self, goal_handle):
