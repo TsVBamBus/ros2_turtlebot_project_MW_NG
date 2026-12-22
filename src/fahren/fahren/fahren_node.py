@@ -220,7 +220,7 @@ class FahrenNode(Node):
         self.logik.wenden.aktiv = False
         goal_handle.abort()
 
-        self.get_logger().info("folgen_action beendet")
+        self.get_logger().info("wenden_action beendet")
 
         return result
 

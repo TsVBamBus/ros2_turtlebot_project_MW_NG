@@ -15,7 +15,7 @@ class ArucoErkennung:
             2: 0.0945,
             3: 0.0945,
             4: 0.114,
-            13: 0.05
+            13: 0.05,
             69: 0.075,
         }
         self.anzahl_marker = len(self.marker_groessen)
